@@ -1,6 +1,6 @@
 <?php
-require_once 'LoginMysql.php';
-require_once __DIR__ . '/DatabaseMigrations.php';
+require_once __DIR__ . '/LoginMysql.php';
+require_once __DIR__ . '/DatabaseMigrations.php'; 
 
 /**
  * <b>Descripcion:</b> Clase que <br/> gestiona la conexion a la base de datos mysql

@@ -7,6 +7,7 @@
 /**
  * Recursos existentes para servicios restFul
  */
+
 define("RESOURCES_URL", array(
     'users',
     'useraction',
@@ -15,8 +16,12 @@ define("RESOURCES_URL", array(
     'persons',
     'tecnicos',
     'cargos',
-    'especialidades'
-));
+    'especialidades',
+    'productos',
+    'countries',
+    'states',
+    'cities'
+)); 
 
 /**
  * Cabecera de autenticación del token

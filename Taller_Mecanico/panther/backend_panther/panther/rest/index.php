@@ -6,31 +6,48 @@
 /**
  * *Importa los resources necesarios para el funcionamiento de la clase
  */
-require 'cxn/Connection.php';
-require 'ctrl/core/commun/Request.php';
-require 'ctrl/core/commun/IRequest.php';
-require 'ctrl/core/segurity/Users.php';
-require 'ctrl/core/segurity/UserAction.php';
-require 'ctrl/core/segurity/Roles.php';
-require 'view/ViewAPI.php';
-require 'view/ViewXML.php';
-require 'view/ViewJSON.php';
-require 'util/ExcepcionAPI.php';
-require 'util/Status.php';
-require 'util/MessageUser.php';
-require 'util/FormatType.php';
-require 'util/ContentBody.php';
-require 'util/ResourcesURL.php';
-require 'util/JSONUtil.php';
-require 'model/core/segurity/User.php';
-require 'querys/core/SegurityQuery.php';
-require 'ctrl/business/Persons.php';
-require 'ctrl/business/DocumentTypes.php';
-require 'ctrl/business/Tecnicos.php';
-require 'ctrl/business/Cargos.php';
-require 'ctrl/business/Especialidades.php';
-require 'model/business/Person.php';
-require 'querys/business/BusinessQuery.php';
+
+
+
+require_once __DIR__ . '/cxn/Connection.php';
+
+require_once __DIR__ . '/ctrl/core/commun/Request.php';
+require_once __DIR__ . '/ctrl/core/commun/IRequest.php';
+
+require_once __DIR__ . '/ctrl/core/segurity/Users.php';
+require_once __DIR__ . '/ctrl/core/segurity/UserAction.php';
+require_once __DIR__ . '/ctrl/core/segurity/Roles.php';
+
+require_once __DIR__ . '/ctrl/business/Productos.php';
+require_once __DIR__ . '/ctrl/business/Countries.php';
+require_once __DIR__ . '/ctrl/business/States.php';
+require_once __DIR__ . '/ctrl/business/Cities.php';
+
+require_once __DIR__ . '/view/ViewAPI.php';
+require_once __DIR__ . '/view/ViewXML.php';
+require_once __DIR__ . '/view/ViewJSON.php';
+
+require_once __DIR__ . '/util/ExcepcionAPI.php';
+require_once __DIR__ . '/util/Status.php';
+require_once __DIR__ . '/util/MessageUser.php';
+require_once __DIR__ . '/util/FormatType.php';
+require_once __DIR__ . '/util/ContentBody.php';
+require_once __DIR__ . '/util/ResourcesURL.php';
+require_once __DIR__ . '/util/JSONUtil.php';
+
+require_once __DIR__ . '/model/core/segurity/User.php';
+require_once __DIR__ . '/querys/core/SegurityQuery.php';
+
+require_once __DIR__ . '/ctrl/business/Persons.php';
+require_once __DIR__ . '/ctrl/business/DocumentTypes.php';
+require_once __DIR__ . '/ctrl/business/Tecnicos.php';
+require_once __DIR__ . '/ctrl/business/Cargos.php';
+require_once __DIR__ . '/ctrl/business/Especialidades.php';
+
+require_once __DIR__ . '/model/business/Person.php';
+require_once __DIR__ . '/querys/business/BusinessQuery.php';
+
+
 
 // Preparar manejo de excepciones
 /**
