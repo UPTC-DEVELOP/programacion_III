@@ -139,7 +139,61 @@
           <p class="error-campo" id="errorMediosPago"></p>
         </fieldset>
 
-        <!-- Bloque 2: datos del cliente -->
+        <!-- Bloque 2: servicio realizado (cliente, auto y empleado salen de la base de datos) -->
+        <fieldset class="bloque-factura">
+          <legend>Servicio realizado</legend>
+          <p class="nota-bloque">Elige el cliente, su auto y el empleado que hizo el trabajo. Los datos salen de los
+            registros guardados.</p>
+
+          <section class="cuadricula-campos" aria-label="Servicio realizado">
+            <p class="campo-formulario">
+              <label for="campoClienteRegistrado">Cliente</label>
+              <select id="campoClienteRegistrado" name="clienteRegistrado">
+                <option value="">Cargando clientes…</option>
+              </select>
+              <span class="error-campo" data-error-for="campoClienteRegistrado"></span>
+            </p>
+
+            <p class="campo-formulario">
+              <label for="campoAutoCliente">Auto (placa)</label>
+              <select id="campoAutoCliente" name="autoCliente" disabled>
+                <option value="">Primero elige el cliente</option>
+              </select>
+              <span class="error-campo" data-error-for="campoAutoCliente"></span>
+            </p>
+
+            <p class="campo-formulario">
+              <label for="campoEmpleado">Empleado que atendió</label>
+              <select id="campoEmpleado" name="empleado">
+                <option value="">Cargando empleados…</option>
+              </select>
+              <span class="error-campo" data-error-for="campoEmpleado"></span>
+            </p>
+
+            <p class="campo-formulario">
+              <label for="campoHorasTrabajadas">Horas trabajadas</label>
+              <input type="number" id="campoHorasTrabajadas" name="horasTrabajadas" min="0" step="any"
+                inputmode="decimal" placeholder="Ej. 3.5">
+              <span class="error-campo" data-error-for="campoHorasTrabajadas"></span>
+            </p>
+
+            <p class="campo-formulario">
+              <label for="campoTarifaHora">Tarifa por hora ($)</label>
+              <input type="number" id="campoTarifaHora" name="tarifaHora" min="0" step="any" inputmode="decimal"
+                placeholder="Ej. 30000">
+              <span class="error-campo" data-error-for="campoTarifaHora"></span>
+            </p>
+
+            <p class="campo-formulario">
+              <label for="campoUtilidad">Utilidad del taller (%)</label>
+              <input type="number" id="campoUtilidad" name="utilidad" min="0" step="any" inputmode="decimal"
+                placeholder="Ej. 20">
+              <span class="error-campo" data-error-for="campoUtilidad"></span>
+            </p>
+          </section>
+        </fieldset>
+
+        <!-- Bloque 3: datos del cliente (se llenan solos al elegir el cliente) -->
         <fieldset class="bloque-factura">
           <legend>Cliente</legend>
 
@@ -147,16 +201,17 @@
             <p class="campo-formulario">
               <label for="campoNombreCliente">Nombre o razón social</label>
               <input type="text" id="campoNombreCliente" name="nombreCliente" maxlength="120"
-                placeholder="Ej. Juan Pérez" autocomplete="off">
+                placeholder="Se llena al elegir el cliente" autocomplete="off" readonly>
               <span class="error-campo" data-error-for="campoNombreCliente"></span>
             </p>
 
             <p class="campo-formulario">
               <label for="campoTipoIdentificacion">Tipo de identificación</label>
               <select id="campoTipoIdentificacion" name="tipoIdentificacion">
-                <option value="NI" selected>NI · NIT</option>
-                <option value="CC">CC · Cédula de ciudadanía</option>
+                <option value="CC" selected>CC · Cédula de ciudadanía</option>
+                <option value="NI">NI · NIT</option>
                 <option value="CE">CE · Cédula de extranjería</option>
+                <option value="TI">TI · Tarjeta de identidad</option>
                 <option value="PA">PA · Pasaporte</option>
               </select>
               <span class="error-campo" data-error-for="campoTipoIdentificacion"></span>
@@ -165,7 +220,7 @@
             <p class="campo-formulario">
               <label for="campoNumeroIdentificacion">Número de identificación</label>
               <input type="text" id="campoNumeroIdentificacion" name="numeroIdentificacion" inputmode="numeric"
-                maxlength="15" placeholder="Ej. 1000123456" autocomplete="off">
+                maxlength="20" placeholder="Se llena al elegir el cliente" autocomplete="off" readonly>
               <span class="error-campo" data-error-for="campoNumeroIdentificacion"></span>
             </p>
 
@@ -177,24 +232,43 @@
               </select>
               <span class="error-campo" data-error-for="campoNaturaleza"></span>
             </p>
-          </section>
 
-          <p>
-            <button type="button" class="boton boton-secundario boton-pequeno" id="botonUsarConsumidorFinal">Usar
-              consumidor final</button>
-          </p>
+            <p class="campo-formulario">
+              <label for="campoResponsabilidadFiscal">Responsabilidad fiscal</label>
+              <select id="campoResponsabilidadFiscal" name="responsabilidadFiscal">
+                <option value="NOA" selected>NOA · No aplica</option>
+                <option value="GRC">GRC · Gran contribuyente</option>
+                <option value="ART">ART · Autorretenedor</option>
+                <option value="RIV">RIV · Agente de retención del IVA</option>
+                <option value="RST">RST · Régimen simple de tributación</option>
+              </select>
+              <span class="error-campo" data-error-for="campoResponsabilidadFiscal"></span>
+            </p>
+
+            <p class="campo-formulario">
+              <label for="campoResponsabilidadTributaria">Responsabilidad tributaria</label>
+              <select id="campoResponsabilidadTributaria" name="responsabilidadTributaria">
+                <option value="NOA" selected>NOA · No aplica</option>
+                <option value="IVA">IVA · Impuesto al valor agregado</option>
+                <option value="INC">INC · Impuesto nacional al consumo</option>
+                <option value="IEC">IEC · IVA + impuesto al consumo</option>
+              </select>
+              <span class="error-campo" data-error-for="campoResponsabilidadTributaria"></span>
+            </p>
+          </section>
         </fieldset>
 
-        <!-- Bloque 3: servicios y repuestos facturados -->
+        <!-- Bloque 4: repuestos usados (la mano de obra y la utilidad se suman solas) -->
         <fieldset class="bloque-factura">
-          <legend>Servicios y repuestos</legend>
-          <p class="nota-bloque">El IVA del 19 % se calcula solo sobre cada ítem.</p>
+          <legend>Repuestos usados</legend>
+          <p class="nota-bloque">Agrega solo los repuestos. La mano de obra y la utilidad se suman solas a la factura,
+            y el IVA del 19 % se calcula sobre el valor base. Si no se usó ningún repuesto, deja la tabla vacía.</p>
 
-          <section class="contenedor-tabla-items" aria-label="Ítems de la factura">
+          <section class="contenedor-tabla-items" aria-label="Repuestos de la factura">
             <table class="tabla-items-factura" id="tablaItemsFactura">
               <thead>
                 <tr>
-                  <th scope="col">Código</th>
+                  <th scope="col">Referencia</th>
                   <th scope="col">Descripción</th>
                   <th scope="col">Unidad</th>
                   <th scope="col">Cantidad</th>
@@ -212,7 +286,7 @@
 
           <p>
             <button type="button" class="boton boton-secundario boton-pequeno" id="botonAgregarItem">+ Agregar
-              ítem</button>
+              repuesto</button>
           </p>
         </fieldset>
 
@@ -224,6 +298,12 @@
         </p>
 
         <dl class="resumen-factura" aria-label="Resumen de la factura">
+          <dt>Repuestos</dt>
+          <dd id="textoRepuestos">$ 0</dd>
+          <dt>Mano de obra</dt>
+          <dd id="textoManoDeObra">$ 0</dd>
+          <dt>Utilidad del taller</dt>
+          <dd id="textoUtilidad">$ 0</dd>
           <dt>Subtotal</dt>
           <dd id="textoSubtotal">$ 0</dd>
           <dt>IVA (19 %)</dt>
@@ -233,8 +313,6 @@
         </dl>
 
         <p class="botones-formulario-factura">
-          <button type="button" class="boton boton-secundario boton-pequeno" id="botonCargarEjemploGuia">Cargar ejemplo
-            de la guía</button>
           <button type="button" class="boton boton-secundario boton-pequeno" id="botonLimpiarFactura">Limpiar</button>
           <button type="button" class="boton boton-secundario" id="botonGuardarFactura">Guardar factura</button>
           <button type="submit" class="boton boton-primario" id="botonEnviarAClarisa">Enviar a Clarisa</button>
@@ -250,7 +328,7 @@
 
       <!-- Facturas emitidas desde este navegador -->
       <section class="bloque-facturas-emitidas" aria-labelledby="titulo-facturas-emitidas">
-        <h2 id="titulo-facturas-emitidas">Facturas emitidas en este equipo</h2>
+        <h2 id="titulo-facturas-emitidas">Facturas guardadas</h2>
 
         <table class="tabla-facturas-emitidas" id="tablaFacturasEmitidas">
           <thead>

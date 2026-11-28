@@ -1,23 +1,16 @@
 // La URL de Clarisa y el modo (proxy o directo) se configuran en js/config.js
 const TARIFA_IVA_PORCENTAJE = 19;
 
+// Datos que se traen de la base de datos (Panther) al abrir la pantalla
+let listaClientes = [];
+let listaAutos = [];
+let listaEmpleados = [];
 
-// Datos de ejemplo de la guía de Clarisa (ambiente de pruebas): 10 x $10.000 + IVA 19 % = $119.000
-const DATOS_EJEMPLO_DE_LA_GUIA = {
-  nit: '12345',
-  numeroResolucion: '18760000001',
-  prefijo: 'SETP',
-  consecutivo: '990000001',
-  formaPago: '1',
-  mediosPago: ['10', '30'],
-  cliente: {
-    nombre: 'CONSUMIDOR FINAL',
-    tipoIdentificacion: 'NI',
-    numeroIdentificacion: '222222222222',
-    naturaleza: 'NATURAL'
-  },
-  item: { codigo: 'TC1', nombre: 'Botella Cocacola 2.5 lt', unidad: '94', cantidad: 10, precio: 10000 }
-};
+// Cómo se escribe el tipo de documento de la base de datos en el formulario de la factura
+const TIPO_IDENTIFICACION_DE_LA_FACTURA = { CC: 'CC', NIT: 'NI', CE: 'CE', TI: 'TI', PP: 'PA' };
+
+// Cómo se muestra el estado guardado en la tabla de facturas
+const TEXTO_DEL_ESTADO = { PENDIENTE: 'SIN ENVIAR', EMITIDA: 'ENVIADA', ERROR: 'ERROR' };
 
 const formateadorDePesos = new Intl.NumberFormat('es-CO', {
   style: 'currency',
@@ -29,23 +22,25 @@ const formateadorDePesos = new Intl.NumberFormat('es-CO', {
 document.addEventListener('DOMContentLoaded', iniciarPantallaFactura);
 
 
-function iniciarPantallaFactura() {
+async function iniciarPantallaFactura() {
   if (!obtenerSesion()) { protegerPagina(); return; }
 
   obtenerElemento('campoFechaVencimiento').value = obtenerFechaDeHoy();
-  agregarFilaItem();
   mostrarEstadoConexionClarisa();
   actualizarResumenFactura();
-  dibujarTablaFacturasEmitidas();
 
   obtenerElemento('formularioFactura').addEventListener('submit', enviarFormularioFactura);
   obtenerElemento('botonGuardarFactura').addEventListener('click', guardarBorradorDeFactura);
   obtenerElemento('botonAgregarItem').addEventListener('click', () => agregarFilaItem());
-  obtenerElemento('botonUsarConsumidorFinal').addEventListener('click', usarClienteConsumidorFinal);
-  obtenerElemento('botonCargarEjemploGuia').addEventListener('click', cargarEjemploDeLaGuia);
   obtenerElemento('botonLimpiarFactura').addEventListener('click', limpiarFormularioFactura);
+  obtenerElemento('campoClienteRegistrado').addEventListener('change', alElegirCliente);
 
-  // La tabla de ítems se maneja por delegación: sirve para las filas que se agregan después
+  // Horas, tarifa y utilidad cambian el total
+  ['campoHorasTrabajadas', 'campoTarifaHora', 'campoUtilidad'].forEach(id => {
+    obtenerElemento(id).addEventListener('input', actualizarResumenFactura);
+  });
+
+  // La tabla de repuestos se maneja por delegación: sirve para las filas que se agregan después
   const cuerpoTablaItems = obtenerElemento('cuerpoTablaItems');
   cuerpoTablaItems.addEventListener('input', evento => {
     evento.target.classList.remove('invalid');
@@ -58,10 +53,13 @@ function iniciarPantallaFactura() {
   });
 
   activarLimpiezaDeErroresAlEscribir();
+
+  // Las dos cargas son independientes: si una falla, la otra sigue
+  await Promise.all([cargarDatosDelTaller(), dibujarTablaFacturasEmitidas()]);
 }
 
 
-// Utilidades de la pantalla 
+// Utilidades de la pantalla
 
 function obtenerElemento(id) {
   return document.getElementById(id);
@@ -128,6 +126,11 @@ function limpiarTodosLosErrores() {
   document.querySelectorAll('.invalid').forEach(campo => campo.classList.remove('invalid'));
 }
 
+// Convierte lo que devuelve la API en una lista, aunque venga vacío
+function comoLista(datos) {
+  return Array.isArray(datos) ? datos : [];
+}
+
 
 // Conexión con Clarisa
 
@@ -140,20 +143,146 @@ function mostrarEstadoConexionClarisa() {
 }
 
 
-// Ítems de la factura (servicios y repuestos) 
+// Clientes, autos y empleados (base de datos Panther)
+
+async function cargarDatosDelTaller() {
+  try {
+    const [clientes, autos, empleados] = await Promise.all([
+      api.listar('customers'),
+      api.listar('vehicles'),
+      api.listar('employees')
+    ]);
+    listaClientes = comoLista(clientes);
+    listaAutos = comoLista(autos);
+    listaEmpleados = comoLista(empleados);
+  } catch (error) {
+    mostrarMensajeEstado(obtenerElemento('estadoFactura'), 'No se pudieron cargar los clientes, autos y empleados: ' + error.message, 'error');
+  }
+
+  llenarListaDeClientes();
+  llenarListaDeEmpleados();
+  llenarListaDeAutos(null);
+}
+
+function crearOpcion(valor, texto) {
+  const opcion = document.createElement('option');
+  opcion.value = valor;
+  opcion.textContent = texto; // textContent: lo guardado en la base de datos nunca se interpreta como HTML
+  return opcion;
+}
+
+function llenarListaDeClientes() {
+  const lista = obtenerElemento('campoClienteRegistrado');
+  lista.replaceChildren(crearOpcion('', listaClientes.length > 0 ? 'Elige un cliente' : 'No hay clientes registrados'));
+  listaClientes.forEach(cliente => {
+    lista.appendChild(crearOpcion(String(cliente.id), cliente.name + ' · ' + cliente.document));
+  });
+}
+
+function llenarListaDeEmpleados() {
+  const lista = obtenerElemento('campoEmpleado');
+  lista.replaceChildren(crearOpcion('', listaEmpleados.length > 0 ? 'Elige un empleado' : 'No hay empleados registrados'));
+  listaEmpleados.forEach(empleado => {
+    lista.appendChild(crearOpcion(String(empleado.id), empleado.firstName + ' ' + empleado.lastName + ' · ' + empleado.position));
+  });
+}
+
+// Muestra solo los autos del cliente elegido
+function llenarListaDeAutos(cliente) {
+  const lista = obtenerElemento('campoAutoCliente');
+
+  if (!cliente) {
+    lista.replaceChildren(crearOpcion('', 'Primero elige el cliente'));
+    lista.disabled = true;
+    return;
+  }
+
+  const autosDelCliente = listaAutos.filter(auto => String(auto.customerId) === String(cliente.id));
+  lista.disabled = false;
+
+  if (autosDelCliente.length === 0) {
+    lista.replaceChildren(crearOpcion('', 'Este cliente no tiene autos registrados'));
+    return;
+  }
+
+  lista.replaceChildren(crearOpcion('', 'Elige el auto'));
+  autosDelCliente.forEach(auto => {
+    lista.appendChild(crearOpcion(String(auto.id), auto.plate + ' · ' + auto.model + ' · ' + auto.color));
+  });
+
+  // Si el cliente solo tiene un auto, queda elegido
+  if (autosDelCliente.length === 1) lista.value = String(autosDelCliente[0].id);
+}
+
+function buscarClienteElegido() {
+  const idElegido = obtenerElemento('campoClienteRegistrado').value;
+  return listaClientes.find(cliente => String(cliente.id) === idElegido) || null;
+}
+
+// Llena el bloque «Cliente» con los datos guardados
+function alElegirCliente() {
+  const cliente = buscarClienteElegido();
+  const camposDelCliente = ['campoNombreCliente', 'campoTipoIdentificacion', 'campoNumeroIdentificacion', 'campoNaturaleza'];
+
+  if (!cliente) {
+    obtenerElemento('campoNombreCliente').value = '';
+    obtenerElemento('campoNumeroIdentificacion').value = '';
+    obtenerElemento('campoTipoIdentificacion').value = 'CC';
+    obtenerElemento('campoNaturaleza').value = 'NATURAL';
+  } else {
+    const tipoDelCliente = TIPO_IDENTIFICACION_DE_LA_FACTURA[cliente.documentType] || 'CC';
+    obtenerElemento('campoNombreCliente').value = cliente.name;
+    obtenerElemento('campoNumeroIdentificacion').value = cliente.document;
+    obtenerElemento('campoTipoIdentificacion').value = tipoDelCliente;
+    // Un NIT es una empresa; lo demás se toma como persona natural (se puede cambiar a mano)
+    obtenerElemento('campoNaturaleza').value = tipoDelCliente === 'NI' ? 'JURIDICA' : 'NATURAL';
+  }
+
+  obtenerElemento('campoResponsabilidadFiscal').value = 'NOA';
+  obtenerElemento('campoResponsabilidadTributaria').value = 'NOA';
+  camposDelCliente.forEach(id => marcarCampo(obtenerElemento(id), ''));
+  marcarCampo(obtenerElemento('campoAutoCliente'), '');
+  llenarListaDeAutos(cliente);
+}
+
+function buscarAutoElegido() {
+  const idElegido = obtenerElemento('campoAutoCliente').value;
+  return listaAutos.find(auto => String(auto.id) === idElegido) || null;
+}
+
+function buscarEmpleadoElegido() {
+  const idElegido = obtenerElemento('campoEmpleado').value;
+  return listaEmpleados.find(empleado => String(empleado.id) === idElegido) || null;
+}
+
+// Datos del trabajo que se guardan junto a la factura (no se envían a Clarisa)
+function obtenerDatosDelServicio() {
+  const auto = buscarAutoElegido();
+  const empleado = buscarEmpleadoElegido();
+  return {
+    placa: auto ? auto.plate : '',
+    empleado: empleado ? empleado.firstName + ' ' + empleado.lastName : '',
+    horasTrabajadas: Number(obtenerElemento('campoHorasTrabajadas').value) || 0,
+    tarifaPorHora: Number(obtenerElemento('campoTarifaHora').value) || 0,
+    utilidadPorcentaje: Number(obtenerElemento('campoUtilidad').value) || 0
+  };
+}
+
+
+// Repuestos de la factura
 
 function crearFilaItem(valores = {}) {
   const fila = document.createElement('tr');
   fila.className = 'fila-item-factura';
   fila.innerHTML =
-    '<td><input type="text" class="campo-codigo-item" maxlength="20" placeholder="SRV-001" aria-label="Código del ítem"></td>' +
-    '<td><input type="text" class="campo-nombre-item" maxlength="120" placeholder="Ej. Cambio de aceite" aria-label="Descripción del ítem"></td>' +
+    '<td><input type="text" class="campo-codigo-item" maxlength="20" placeholder="REP-001" aria-label="Referencia del repuesto"></td>' +
+    '<td><input type="text" class="campo-nombre-item" maxlength="120" placeholder="Ej. Filtro de aceite" aria-label="Descripción del repuesto"></td>' +
     '<td><select class="campo-unidad-item" aria-label="Unidad de medida">' +
-    '<option value="94">Unidad (94)</option><option value="HUR">Hora (HUR)</option></select></td>' +
+    '<option value="94">Unidad (94)</option></select></td>' +
     '<td><input type="number" class="campo-cantidad-item" min="0" step="any" inputmode="decimal" aria-label="Cantidad"></td>' +
     '<td><input type="number" class="campo-precio-item" min="0" step="any" inputmode="decimal" placeholder="0" aria-label="Precio unitario sin IVA"></td>' +
     '<td class="texto-total-item"></td>' +
-    '<td><button type="button" class="boton-quitar-item" aria-label="Quitar este ítem">Quitar</button></td>';
+    '<td><button type="button" class="boton-quitar-item" aria-label="Quitar este repuesto">Quitar</button></td>';
 
   fila.querySelector('.campo-codigo-item').value = valores.codigo || '';
   fila.querySelector('.campo-nombre-item').value = valores.nombre || '';
@@ -169,23 +298,20 @@ function agregarFilaItem(valores) {
   actualizarResumenFactura();
 }
 
+// La tabla puede quedar vacía: un servicio sin repuestos también se factura
 function quitarFilaItem(fila) {
-  const cantidadDeFilas = obtenerElemento('cuerpoTablaItems').querySelectorAll('.fila-item-factura').length;
-  if (cantidadDeFilas <= 1) {
-    obtenerElemento('errorItems').textContent = 'La factura necesita al menos un ítem.';
-    return;
-  }
   fila.remove();
   obtenerElemento('errorItems').textContent = '';
   actualizarResumenFactura();
 }
 
-function reiniciarTablaDeItems(valoresDeLaPrimeraFila) {
+function vaciarTablaDeRepuestos() {
   obtenerElemento('cuerpoTablaItems').replaceChildren();
-  agregarFilaItem(valoresDeLaPrimeraFila);
+  obtenerElemento('errorItems').textContent = '';
+  actualizarResumenFactura();
 }
 
-// Lee lo escrito en cada fila de la tabla de ítems
+// Lee lo escrito en cada fila de la tabla de repuestos
 function leerItemsDeLaTabla() {
   const filas = obtenerElemento('cuerpoTablaItems').querySelectorAll('.fila-item-factura');
 
@@ -211,6 +337,29 @@ function leerItemsDeLaTabla() {
   });
 }
 
+// Junta los repuestos con la mano de obra y la utilidad del taller.
+// Mano de obra = horas x tarifa. Utilidad = porcentaje sobre (repuestos + mano de obra).
+function calcularDetalleDeLaFactura() {
+  const repuestos = leerItemsDeLaTabla();
+  const servicio = obtenerDatosDelServicio();
+
+  const valorRepuestos = redondearADosDecimales(
+    repuestos.reduce((suma, item) => suma + redondearADosDecimales(item.precio * item.cantidad), 0)
+  );
+  const valorManoDeObra = redondearADosDecimales(servicio.horasTrabajadas * servicio.tarifaPorHora);
+  const valorUtilidad = redondearADosDecimales((valorRepuestos + valorManoDeObra) * servicio.utilidadPorcentaje / 100);
+
+  const items = [...repuestos];
+  if (valorManoDeObra > 0) {
+    items.push({ codigo: 'MO-001', nombre: 'Mano de obra', unidad: 'HUR', cantidad: servicio.horasTrabajadas, precio: servicio.tarifaPorHora });
+  }
+  if (valorUtilidad > 0) {
+    items.push({ codigo: 'UT-001', nombre: 'Utilidad del taller', unidad: '94', cantidad: 1, precio: valorUtilidad });
+  }
+
+  return { repuestos, items, valorRepuestos, valorManoDeObra, valorUtilidad };
+}
+
 // Cada ítem: base = precio x cantidad; IVA = 19 % de la base; total = base + IVA
 function calcularTotalesFactura(items) {
   let subtotal = 0;
@@ -230,54 +379,35 @@ function calcularTotalesFactura(items) {
 }
 
 function actualizarResumenFactura() {
-  const items = leerItemsDeLaTabla();
-  const totales = calcularTotalesFactura(items);
+  const detalle = calcularDetalleDeLaFactura();
+  const totales = calcularTotalesFactura(detalle.items);
 
-  items.forEach((item, posicion) => {
+  // Los repuestos van primero en la lista, así que sus totales coinciden con las filas de la tabla
+  detalle.repuestos.forEach((item, posicion) => {
     item.fila.querySelector('.texto-total-item').textContent = formatearPesos(totales.totalesPorItem[posicion]);
   });
 
+  obtenerElemento('textoRepuestos').textContent = formatearPesos(detalle.valorRepuestos);
+  obtenerElemento('textoManoDeObra').textContent = formatearPesos(detalle.valorManoDeObra);
+  obtenerElemento('textoUtilidad').textContent = formatearPesos(detalle.valorUtilidad);
   obtenerElemento('textoSubtotal').textContent = formatearPesos(totales.subtotal);
   obtenerElemento('textoIva').textContent = formatearPesos(totales.iva);
   obtenerElemento('textoTotal').textContent = formatearPesos(totales.total);
 }
 
 
-// Datos de ejemplo y limpieza 
+// Limpieza
 
-function usarClienteConsumidorFinal() {
-  const cliente = DATOS_EJEMPLO_DE_LA_GUIA.cliente;
-  obtenerElemento('campoNombreCliente').value = cliente.nombre;
-  obtenerElemento('campoTipoIdentificacion').value = cliente.tipoIdentificacion;
-  obtenerElemento('campoNumeroIdentificacion').value = cliente.numeroIdentificacion;
-  obtenerElemento('campoNaturaleza').value = cliente.naturaleza;
-}
-
-// Llena toda la factura con el ejemplo de la guía de Clarisa, para probar el envío
-function cargarEjemploDeLaGuia() {
-  limpiarTodosLosErrores();
-
-  obtenerElemento('campoNit').value = DATOS_EJEMPLO_DE_LA_GUIA.nit;
-  obtenerElemento('campoNumeroResolucion').value = DATOS_EJEMPLO_DE_LA_GUIA.numeroResolucion;
-  obtenerElemento('campoPrefijo').value = DATOS_EJEMPLO_DE_LA_GUIA.prefijo;
-  obtenerElemento('campoConsecutivo').value = DATOS_EJEMPLO_DE_LA_GUIA.consecutivo;
-  obtenerElemento('campoFormaPago').value = DATOS_EJEMPLO_DE_LA_GUIA.formaPago;
-
-  document.querySelectorAll('input[name="medioPago"]').forEach(casilla => {
-    casilla.checked = DATOS_EJEMPLO_DE_LA_GUIA.mediosPago.includes(casilla.value);
-  });
-
-  usarClienteConsumidorFinal();
-  reiniciarTablaDeItems(DATOS_EJEMPLO_DE_LA_GUIA.item);
-}
-
+// Deja el servicio, el cliente y los repuestos vacíos (después de emitir una factura)
 function limpiarClienteEItems() {
-  obtenerElemento('campoNombreCliente').value = '';
-  obtenerElemento('campoTipoIdentificacion').value = 'NI';
-  obtenerElemento('campoNumeroIdentificacion').value = '';
-  obtenerElemento('campoNaturaleza').value = 'NATURAL';
+  obtenerElemento('campoClienteRegistrado').value = '';
+  obtenerElemento('campoEmpleado').value = '';
+  obtenerElemento('campoHorasTrabajadas').value = '';
+  obtenerElemento('campoTarifaHora').value = '';
+  obtenerElemento('campoUtilidad').value = '';
   obtenerElemento('campoObservacion').value = '';
-  reiniciarTablaDeItems();
+  alElegirCliente();
+  vaciarTablaDeRepuestos();
 }
 
 // «Guardar factura»: guarda la factura en la base de datos (Panther) como PENDIENTE, sin enviarla a Clarisa
@@ -296,14 +426,14 @@ async function guardarBorradorDeFactura() {
   } catch (error) {
     mostrarMensajeEstado(estadoFactura, 'No se pudo guardar la factura: ' + error.message, 'error');
   }
-
 }
 
 function limpiarFormularioFactura() {
   obtenerElemento('formularioFactura').reset();
   obtenerElemento('campoFechaVencimiento').value = obtenerFechaDeHoy();
   limpiarTodosLosErrores();
-  reiniciarTablaDeItems();
+  alElegirCliente();
+  vaciarTablaDeRepuestos();
   mostrarMensajeEstado(obtenerElemento('estadoFactura'), '', 'info');
   obtenerElemento('detalleRespuestaClarisa').hidden = true;
 }
@@ -317,7 +447,7 @@ function incrementarConsecutivo() {
 }
 
 
-// Validación 
+// Validación
 
 // Valida un campo con una función que devuelve el texto del error ('' si está bien)
 function validarCampo(idCampo, obtenerMensajeDeError) {
@@ -333,15 +463,29 @@ function validarFormularioFactura() {
     validarCampo('campoConsecutivo', valor => /^\d{1,15}$/.test(valor) ? '' : 'Escribe el consecutivo solo con números.'),
     validarCampo('campoFechaVencimiento', valor => valor !== '' ? '' : 'Elige la fecha de vencimiento.'),
     validarCampo('campoFormaPago', valor => valor !== '' ? '' : 'Elige la forma de pago.'),
-    validarCampo('campoNombreCliente', valor => valor.length >= 3 ? '' : 'Escribe el nombre o razón social del cliente.'),
+    validarCampo('campoClienteRegistrado', valor => valor !== '' ? '' : 'Elige el cliente.'),
+    validarAutoDelCliente(),
+    validarCampo('campoEmpleado', valor => valor !== '' ? '' : 'Elige el empleado que atendió.'),
+    validarCampo('campoHorasTrabajadas', valor => Number(valor) > 0 ? '' : 'Escribe las horas trabajadas (mayor a 0).'),
+    validarCampo('campoTarifaHora', valor => Number(valor) > 0 ? '' : 'Escribe la tarifa por hora (mayor a 0).'),
+    validarCampo('campoUtilidad', valor => valor !== '' && Number(valor) >= 0 ? '' : 'Escribe el porcentaje de utilidad (0 si no hay).'),
+    validarCampo('campoNombreCliente', valor => valor.length >= 3 ? '' : 'El cliente necesita nombre o razón social.'),
     validarCampo('campoTipoIdentificacion', valor => valor !== '' ? '' : 'Elige el tipo de identificación.'),
-    validarCampo('campoNumeroIdentificacion', valor => /^\d{5,15}$/.test(valor) ? '' : 'Escribe el número solo con dígitos (5 a 15).'),
+    validarCampo('campoNumeroIdentificacion', valor => /^\d{5,15}$/.test(valor) ? '' : 'El documento del cliente debe tener solo dígitos (5 a 15). Corrígelo en «Registrar cliente».'),
     validarCampo('campoNaturaleza', valor => valor !== '' ? '' : 'Elige la naturaleza del cliente.'),
     validarMediosDePago(),
-    validarItemsDeLaFactura()
+    validarRepuestosDeLaFactura()
   ];
 
   return resultados.every(resultado => resultado === true);
+}
+
+// El auto es obligatorio solo si el cliente tiene autos registrados
+function validarAutoDelCliente() {
+  const lista = obtenerElemento('campoAutoCliente');
+  const clienteTieneAutos = lista.options.length > 1;
+  const mensaje = clienteTieneAutos && lista.value === '' ? 'Elige el auto del cliente.' : '';
+  return marcarCampo(lista, mensaje);
 }
 
 function validarMediosDePago() {
@@ -350,7 +494,8 @@ function validarMediosDePago() {
   return hayMedioElegido;
 }
 
-function validarItemsDeLaFactura() {
+// Si la tabla está vacía no hay nada que validar: los repuestos son opcionales
+function validarRepuestosDeLaFactura() {
   let todosValidos = true;
 
   leerItemsDeLaTabla().forEach(item => {
@@ -363,7 +508,7 @@ function validarItemsDeLaFactura() {
 
   obtenerElemento('errorItems').textContent = todosValidos
     ? ''
-    : 'Cada ítem necesita código (letras, números, punto, guion), descripción, cantidad mayor a 0 y precio mayor a 0.';
+    : 'Cada repuesto necesita referencia (letras, números, punto, guion), descripción, cantidad mayor a 0 y precio mayor a 0.';
   return todosValidos;
 }
 
@@ -376,8 +521,8 @@ function obtenerMediosDePagoElegidos() {
 
 // Arma el cuerpo (JSON) con los nombres de campo que pide la guía de Clarisa
 function construirCuerpoFactura() {
-  const items = leerItemsDeLaTabla();
-  const totales = calcularTotalesFactura(items);
+  const detalle = calcularDetalleDeLaFactura();
+  const totales = calcularTotalesFactura(detalle.items);
   const observacion = obtenerElemento('campoObservacion').value.trim();
 
   const cuerpoFactura = {
@@ -393,9 +538,11 @@ function construirCuerpoFactura() {
       nombreRazonSocial: obtenerElemento('campoNombreCliente').value.trim(),
       tipoIdentificacion: obtenerElemento('campoTipoIdentificacion').value,
       numIdentificacion: obtenerElemento('campoNumeroIdentificacion').value.trim(),
-      naturaleza: obtenerElemento('campoNaturaleza').value
+      naturaleza: obtenerElemento('campoNaturaleza').value,
+      respFiscales: obtenerElemento('campoResponsabilidadFiscal').value,
+      respTributarias: obtenerElemento('campoResponsabilidadTributaria').value
     },
-    items: items.map(item => ({
+    items: detalle.items.map(item => ({
       codigo: item.codigo,
       nombreItem: item.nombre,
       precioBaseUnitario: item.precio,
@@ -404,6 +551,14 @@ function construirCuerpoFactura() {
       impuestos: [{ tipo: 'IVA', claseImpuesto: 'PO', tarifaTributo: TARIFA_IVA_PORCENTAJE }]
     }))
   };
+
+  // Datos de contacto del cliente, tal como están guardados en la base de datos
+  const clienteGuardado = buscarClienteElegido();
+  if (clienteGuardado) {
+    if (clienteGuardado.email) cuerpoFactura.cliente.email = clienteGuardado.email;
+    if (clienteGuardado.address) cuerpoFactura.cliente.direccion = clienteGuardado.address;
+    if (clienteGuardado.phone) cuerpoFactura.cliente.telefono = clienteGuardado.phone;
+  }
 
   if (observacion !== '') cuerpoFactura.observacion = observacion;
   return cuerpoFactura;
@@ -471,7 +626,6 @@ async function enviarFormularioFactura(evento) {
     let respuesta;
     let cuerpoRespuesta = null;
     try {
-
       ({ respuesta, cuerpoRespuesta } = await enviarFacturaAClarisa(cuerpoFactura, tokenClarisa));
     } catch (error) {
       mostrarMensajeEstado(
@@ -481,8 +635,6 @@ async function enviarFormularioFactura(evento) {
       );
       return;
     }
-
-
 
     // 401 o 403: Clarisa ya no acepta el token. Se cierra la sesión y se lleva al login.
     if (respuesta.status === 401 || respuesta.status === 403) {
@@ -566,10 +718,12 @@ async function enviarFacturaAClarisa(cuerpoFactura, tokenClarisa) {
   return { respuesta: { status, ok: status >= 200 && status < 300 }, cuerpoRespuesta: cuerpo };
 }
 
-// Guarda la factura en la tabla invoice de Panther
+// Guarda la factura en la tabla invoice de Panther, enlazada con el cliente elegido
 async function registrarFacturaEnPanther(cuerpoFactura, estado, cuerpoRespuesta) {
   const sesion = obtenerSesion() || {};
+  const cliente = buscarClienteElegido();
   return api.crear('invoices', {
+    customerId: cliente ? cliente.id : null,
     customerName: cuerpoFactura.cliente.nombreRazonSocial,
     customerDocument: cuerpoFactura.cliente.numIdentificacion,
     issueDate: obtenerFechaDeHoy(),
@@ -577,53 +731,56 @@ async function registrarFacturaEnPanther(cuerpoFactura, estado, cuerpoRespuesta)
     status: estado,
     clarisaNumber: cuerpoFactura.prefijoDcto + cuerpoFactura.consecutivoDcto,
     items: cuerpoFactura.items,
-    requestJson: cuerpoFactura,
+    // Lo enviado a Clarisa más los datos del trabajo (placa, empleado, horas), que solo se guardan aquí
+    requestJson: { ...cuerpoFactura, datosTaller: obtenerDatosDelServicio() },
     responseJson: cuerpoRespuesta,
     createdBy: sesion.usuario || ''
   });
-
 }
 
-
 // Igual que la anterior, pero si Panther falla devuelve un aviso en vez de interrumpir el flujo
-+async function guardarResultadoEnPanther(cuerpoFactura, estado, cuerpoRespuesta) {
+async function guardarResultadoEnPanther(cuerpoFactura, estado, cuerpoRespuesta) {
   try {
     await registrarFacturaEnPanther(cuerpoFactura, estado, cuerpoRespuesta);
     return '';
   } catch (error) {
     return ' (Aviso: no se pudo guardar en la base de datos: ' + error.message + ')';
   }
+}
 
-  // Facturas guardadas (base de datos Panther)
 
-  async function dibujarTablaFacturasEmitidas() {
-    const cuerpoTabla = obtenerElemento('cuerpoTablaFacturasEmitidas');
-    let facturas = [];
-    try {
-      facturas = await api.listar('invoices');
-    } catch (error) {
-      mostrarMensajeEstado(obtenerElemento('estadoFactura'), 'No se pudo cargar el historial: ' + error.message, 'error');
-    }
+// Facturas guardadas (base de datos Panther)
 
-    cuerpoTabla.replaceChildren();
-    obtenerElemento('mensajeSinFacturasEmitidas').hidden = facturas.length > 0;
-
-    facturas.forEach(factura => {
-      const fila = document.createElement('tr');
-      const textosDeLaFila = [
-        factura.clarisaNumber || '—',
-        factura.customerName,
-        formatearPesos(Number(factura.total)),
-        String(factura.createdAt || factura.issueDate).replace('T', ' ').slice(0, 16),
-        factura.status
-      ];
-
-      textosDeLaFila.forEach(texto => {
-        const celda = document.createElement('td');
-        celda.textContent = texto; // textContent: lo escrito por la persona nunca se interpreta como HTML
-        fila.appendChild(celda);
-      });
-      cuerpoTabla.appendChild(fila);
-    });
+async function dibujarTablaFacturasEmitidas() {
+  const cuerpoTabla = obtenerElemento('cuerpoTablaFacturasEmitidas');
+  let facturas = [];
+  try {
+    facturas = comoLista(await api.listar('invoices'));
+  } catch (error) {
+    mostrarMensajeEstado(obtenerElemento('estadoFactura'), 'No se pudo cargar el historial: ' + error.message, 'error');
   }
+
+  // Las más nuevas arriba
+  facturas.sort((a, b) => Number(b.id) - Number(a.id));
+
+  cuerpoTabla.replaceChildren();
+  obtenerElemento('mensajeSinFacturasEmitidas').hidden = facturas.length > 0;
+
+  facturas.forEach(factura => {
+    const fila = document.createElement('tr');
+    const textosDeLaFila = [
+      factura.clarisaNumber || '—',
+      factura.customerName,
+      formatearPesos(Number(factura.total)),
+      String(factura.issueDate || factura.createdAt || '').slice(0, 10),
+      TEXTO_DEL_ESTADO[factura.status] || factura.status
+    ];
+
+    textosDeLaFila.forEach(texto => {
+      const celda = document.createElement('td');
+      celda.textContent = texto; // textContent: lo guardado nunca se interpreta como HTML
+      fila.appendChild(celda);
+    });
+    cuerpoTabla.appendChild(fila);
+  });
 }
