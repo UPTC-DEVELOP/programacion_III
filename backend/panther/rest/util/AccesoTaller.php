@@ -36,6 +36,8 @@ class AccesoTaller
             && in_array($metodo, ['get','post','put'], true)) return;
         if ($rol === 'almacenista' && in_array($recurso, ['proveedores','repuestos'], true)
             && in_array($metodo, ['get','post','put'], true)) return;
+        if ($rol === 'almacenista' && $recurso === 'movimientos'
+            && in_array($metodo, ['get', 'post'], true)) return;
         if ($rol === 'admin') return;
         if ($rol === 'recepcion' && $recurso === 'facturas' && in_array($metodo, ['get','post'], true)) return;
 

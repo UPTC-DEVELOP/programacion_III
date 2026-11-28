@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             const enlace = item.querySelector("a");
             const pagina = enlace && new URL(enlace.href).pathname.split("/").pop();
             const permitido = rol === "admin" || (rol === "recepcion" && ["facturacion.html","vehiculos.html","clientes.html","ordenes.html"].includes(pagina))
-                || (rol === "almacenista" && ["proveedores.html","repuestos.html"].includes(pagina))
+                || (rol === "almacenista" && ["proveedores.html","repuestos.html","movimientos.html"].includes(pagina))
                 || (["jefe_taller","mecanico"].includes(rol) && pagina === "ordenes.html");
             item.style.display = permitido ? "" : "none";
             if (permitido) visibles++;

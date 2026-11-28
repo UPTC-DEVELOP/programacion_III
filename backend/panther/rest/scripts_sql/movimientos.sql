@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS movimiento_inventario (
     cantidad INT UNSIGNED NOT NULL,
     precio_unitario DECIMAL(12,2) UNSIGNED NOT NULL,
     proveedor_id INT UNSIGNED NULL,
-    orden_id INT UNSIGNED NULL,
+    orden_id INT NULL,
     despacho_id INT UNSIGNED NULL,
     usuario_cedula VARCHAR(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL,
     usuario_id INT NOT NULL,

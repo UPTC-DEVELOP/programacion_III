@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario | AutoGestión ERP</title>
+    <link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="css/vehiculos.css">
+    <script src="js/config.js"></script>
+    <script src="js/sesion.js"></script>
+    <script src="js/acceso.js"></script>
+</head>
+<body>
+
+    <!-- BARRA DE NAVEGACIÓN -->
+    <header class="header-principal" data-cabecera-sesion></header>
+
+    <main class="contenedor">
+        <header class="pagina-encabezado"><h1>Movimientos de inventario</h1></header>
+        <section class="barra-herramientas" aria-label="Acciones">
+            <input type="search" id="buscar" placeholder="Buscar por referencia, orden o tipo" aria-label="Buscar movimiento">
+            <button id="nuevo" class="btn btn-primario" disabled>Registrar movimiento</button>
+        </section>
+        <p id="estado" role="status"></p>
+        <section class="tabla-wrap" aria-label="Historial">
+            <table><thead><tr><th>ID</th><th>Fecha</th><th>Tipo</th><th>Repuesto</th><th>Cantidad</th><th>Precio unitario</th><th>Orden</th><th>Despacho</th></tr></thead>
+                <tbody id="historial"></tbody></table>
+            <p id="vacio" class="vacio" hidden>Sin movimientos para mostrar.</p>
+        </section>
+    </main>
+    <dialog id="modalForm" aria-labelledby="titulo">
+        <header class="modal-encabezado"><h2 id="titulo">Registrar movimiento</h2></header>
+        <form id="formMovimiento">
+            <div class="form-grid">
+                <div class="campo"><label for="tipo">Tipo</label><select id="tipo" name="tipo"><option value="entrada">Entrada</option><option value="despacho">Despacho</option><option value="devolucion">Devolución</option></select></div>
+                <div class="campo"><label for="repuesto_id">Repuesto</label><select id="repuesto_id" name="repuesto_id" required></select></div>
+                <div class="campo"><label for="cantidad">Cantidad</label><input id="cantidad" name="cantidad" type="number" min="1" step="1" required></div>
+                <div class="campo"><label for="precio_compra">Precio unitario de compra</label><input id="precio_compra" name="precio_compra" type="number" min=".01" step=".01" max="9999999999.99" required></div>
+                <div class="campo"><label for="proveedor_id">Proveedor (opcional)</label><select id="proveedor_id" name="proveedor_id"></select></div>
+                <div class="campo"><label for="orden_id">Número de orden</label><input id="orden_id" name="orden_id" type="number" min="1" required></div>
+                <div class="campo"><label for="despacho_id">Despacho original</label><select id="despacho_id" name="despacho_id" required></select></div>
+            </div>
+            <p id="error" role="alert"></p>
+            <footer class="modal-pie">
+                <button type="button" id="cancelar" class="btn btn-secundario">Cancelar</button>
+                <button type="submit" class="btn btn-primario">Guardar</button>
+            </footer>
+        </form>
+    </dialog>
+    <script src="js/catalogoApi.js"></script>
+    <script src="js/movimientos.js"></script>
+</body>
+</html>
