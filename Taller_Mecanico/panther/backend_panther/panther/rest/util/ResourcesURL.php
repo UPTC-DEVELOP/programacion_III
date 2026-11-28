@@ -12,7 +12,11 @@ define("RESOURCES_URL", array(
     'useraction',
     'roles',
     'documenttypes',
-    'persons'
+    'persons',
+    'locations',
+    'tecnicos',
+    'cargos',
+    'especialidades'
 ));
 
 /**

@@ -246,6 +246,8 @@ body.bg-dark-panel {
 .modal-card {
     width: 100%;
     max-width: 625px;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
     background-color: var(--bg-main); /* Modal claro */
     border: 1px solid var(--border-color);
     border-radius: 14px;

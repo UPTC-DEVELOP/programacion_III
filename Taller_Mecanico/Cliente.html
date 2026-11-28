@@ -133,6 +133,31 @@
                 </div>
 
                 <div class="form-group">
+                    <label for="cliente-pais">País <span class="required">*</span></label>
+                    <select id="cliente-pais" name="country_id" required>
+                        <option value="">Selecciona un país</option>
+                    </select>
+                </div>
+
+                
+                <div class="form-group">
+                    <label for="cliente-estado">Departamento <span class="required">*</span></label>
+                    <select id="cliente-estado" name="state_id" required disabled>
+                        <option value="">Selecciona un departamento</option>
+                    </select>
+                </div>
+
+            <div class="form-group">
+                <label for="cliente-ciudad">Ciudad <span class="required">*</span></label>
+                <select id="cliente-ciudad" name="city_id" required disabled>
+                    <option value="">Selecciona una ciudad</option>
+                </select>
+            </div>
+
+
+
+
+                <div class="form-group">
                     <label for="cliente-tipo-documento">Tipo de documento</label>
                     <select id="cliente-tipo-documento" name="document_type_id" required>
                         <option value="">Selecciona el tipo</option>
@@ -145,6 +170,8 @@
                     <input
                         id="cliente-correo" name="email" type="email" placeholder="Ej. persona@correo.com" required>
                 </div>
+
+                
                 <div class="modal-footer">
                     <button
                         type="button" class="btn btn-secondary" id="btn-cancelar">Cancelar</button>

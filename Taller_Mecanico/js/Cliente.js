@@ -21,6 +21,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const inputApellidos = document.getElementById("cliente-apellidos");
     const inputTelefono = document.getElementById("cliente-telefono");
     const inputDireccion = document.getElementById("cliente-direccion");
+    const inputPais = document.getElementById("cliente-pais");
+    const inputEstado = document.getElementById("cliente-estado");
+    const inputCiudad = document.getElementById("cliente-ciudad");
     const inputTipoDocumento = document.getElementById("cliente-tipo-documento");
     const inputCorreo = document.getElementById("cliente-correo");
 
@@ -76,6 +79,65 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    function restablecerOpciones(select, etiqueta) {
+        select.innerHTML = "";
+        const opcion = document.createElement("option");
+        opcion.value = "";
+        opcion.textContent = etiqueta;
+        select.appendChild(opcion);
+        select.disabled = true;
+    }
+
+    async function cargarOpciones(recurso, select, etiqueta) {
+        restablecerOpciones(select, etiqueta);
+        const respuesta = await solicitarApi(recurso);
+        if (!Array.isArray(respuesta.data)) {
+            throw new Error(`La respuesta de ${etiqueta.toLowerCase()} no contiene una lista.`);
+        }
+
+        respuesta.data.forEach(elemento => {
+            const opcion = document.createElement("option");
+            opcion.value = elemento.id;
+            opcion.textContent = elemento.name;
+            select.appendChild(opcion);
+        });
+        select.disabled = false;
+    }
+
+    function limpiarUbicacion() {
+        inputPais.value = "";
+        restablecerOpciones(inputEstado, "Selecciona un departamento / estado");
+        restablecerOpciones(inputCiudad, "Selecciona una ciudad");
+    }
+
+    async function cargarEstados(countryId) {
+        restablecerOpciones(inputCiudad, "Selecciona una ciudad");
+
+        if (!countryId) {
+            restablecerOpciones(inputEstado, "Selecciona un departamento / estado");
+            return;
+        }
+
+        await cargarOpciones(
+            `locations/states/${encodeURIComponent(countryId)}`,
+            inputEstado,
+            "departamentos / estados"
+        );
+    }
+
+    async function cargarCiudades(stateId) {
+        if (!stateId) {
+            restablecerOpciones(inputCiudad, "Selecciona una ciudad");
+            return;
+        }
+
+        await cargarOpciones(
+            `locations/cities/${encodeURIComponent(stateId)}`,
+            inputCiudad,
+            "ciudades"
+        );
+    }
+
     async function cargarClientes(filtro = inputBusqueda.value) {
         const respuesta = await solicitarApi("persons/");
         if (!Array.isArray(respuesta.data)) {
@@ -93,6 +155,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function cerrarModal() {
         modalCliente.classList.add("d-none");
         formCliente.reset();
+        limpiarUbicacion();
         inputId.value = "";
         modalTitulo.textContent = "Registrar nuevo cliente";
         btnGuardar.textContent = "Registrar cliente";
@@ -115,6 +178,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 cliente.phone,
                 cliente.email,
                 cliente.address,
+                cliente.city_name,
+                cliente.state_name,
+                cliente.country_name,
                 tipo ? tipo.nombre_corto : ""
             ];
 
@@ -145,7 +211,10 @@ document.addEventListener("DOMContentLoaded", () => {
             fila.appendChild(crearCelda(cliente.identitydocument));
             fila.appendChild(crearCelda(cliente.phone));
             fila.appendChild(crearCelda(cliente.email));
-            fila.appendChild(crearCelda(cliente.address));
+            const direccion = [cliente.address, cliente.city_name, cliente.state_name, cliente.country_name]
+                .filter(Boolean)
+                .join(", ");
+            fila.appendChild(crearCelda(direccion));
 
             const acciones = document.createElement("td");
             acciones.className = "acciones";
@@ -171,6 +240,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     btnAbrirModal.addEventListener("click", () => {
         formCliente.reset();
+        limpiarUbicacion();
         inputId.value = "";
         modalTitulo.textContent = "Registrar nuevo cliente";
         btnGuardar.textContent = "Registrar cliente";
@@ -179,6 +249,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
     btnCerrarModal.addEventListener("click", cerrarModal);
     btnCancelar.addEventListener("click", cerrarModal);
+
+    inputPais.addEventListener("change", async () => {
+        try {
+            await cargarEstados(inputPais.value);
+        } catch (error) {
+            alert(`No se pudieron cargar los departamentos/estados: ${error.message}`);
+        }
+    });
+
+    inputEstado.addEventListener("change", async () => {
+        try {
+            await cargarCiudades(inputEstado.value);
+        } catch (error) {
+            alert(`No se pudieron cargar las ciudades: ${error.message}`);
+        }
+    });
 
     formCliente.addEventListener("submit", async event => {
         event.preventDefault();
@@ -190,6 +276,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const address = inputDireccion.value.trim();
         const email = inputCorreo.value.trim();
         const documentTypeId = Number(inputTipoDocumento.value);
+        const cityId = Number(inputCiudad.value);
 
         if (!formCliente.reportValidity()) {
             return;
@@ -197,6 +284,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!Number.isInteger(documentTypeId) || documentTypeId <= 0) {
             alert("Selecciona un tipo de documento válido.");
+            return;
+        }
+
+        if (!Number.isInteger(cityId) || cityId <= 0) {
+            alert("Selecciona una ciudad válida.");
             return;
         }
 
@@ -222,7 +314,8 @@ document.addEventListener("DOMContentLoaded", () => {
             document_type_id: documentTypeId,
             identitydocument: identitydocument,
             email: email,
-            address: address
+            address: address,
+            city_id: cityId
         };
 
         const esEdicion = Boolean(inputId.value);
@@ -265,6 +358,16 @@ document.addEventListener("DOMContentLoaded", () => {
             inputTelefono.value = cliente.phone || "";
             inputDireccion.value = cliente.address || "";
             inputCorreo.value = cliente.email || "";
+            inputPais.value = String(cliente.country_id || "");
+            try {
+                await cargarEstados(inputPais.value);
+                inputEstado.value = String(cliente.state_id || "");
+                await cargarCiudades(inputEstado.value);
+                inputCiudad.value = String(cliente.city_id || "");
+            } catch (error) {
+                alert(`No se pudo cargar la ubicación del cliente: ${error.message}`);
+                return;
+            }
             inputTipoDocumento.value = String(cliente.document_type_id || "");
             modalTitulo.textContent = "Editar cliente";
             btnGuardar.textContent = "Guardar cambios";
@@ -289,7 +392,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     inputBusqueda.addEventListener("input", () => renderizarClientes(inputBusqueda.value));
 
-    cargarTiposDocumento()
+    Promise.all([
+        cargarTiposDocumento(),
+        cargarOpciones("locations/countries", inputPais, "países")
+    ])
         .then(() => cargarClientes())
         .catch(error => {
             emptyState.classList.remove("d-none");
