@@ -19,5 +19,5 @@ define("USER", "root");
 /**
  * Provee las constantes de contraseña para conectarse a la base de datos
  */
-define("PASSWORD", 'DB_Proyecto186!'); 
+define("PASSWORD", ''); 
 ?>
