@@ -303,6 +303,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
             // Botones
             const celdaAcciones = document.createElement("td");
+            
+            // Gestionar: empleado, repuestos, horas, valor, IVA y finalizar
+            const botonGestionar = document.createElement("button");
+            botonGestionar.type = "button";
+            botonGestionar.className = "btn-gestionar-servicio";
+            botonGestionar.dataset.id = servicio.idServicio;
+            botonGestionar.textContent = "Gestionar";
+            celdaAcciones.appendChild(botonGestionar);
 
             const botonEditar = document.createElement("button");
             botonEditar.type = "button";
@@ -536,6 +544,9 @@ document.addEventListener("DOMContentLoaded", () => {
             mostrarMensajeTabla("Consulta los servicios después de iniciar sesión.");
         });
     }
-
+    // Cuando se gestiona un servicio (empleado, horas, valores...) se recarga la tabla
+    document.addEventListener("servicios-actualizados", () => {
+        cargarServicios(buscarServicio.value.trim());
+    });
     mostrarMensajeTabla("Selecciona Servicios para consultar los registros.");
 });
