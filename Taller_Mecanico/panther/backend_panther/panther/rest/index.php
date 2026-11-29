@@ -26,6 +26,10 @@ require 'model/core/segurity/User.php';
 require 'querys/core/SegurityQuery.php';
 require 'ctrl/business/Persons.php';
 require 'ctrl/business/DocumentTypes.php';
+require 'ctrl/business/Locations.php';
+require 'ctrl/business/Cargos.php';
+require 'ctrl/business/Especialidades.php';
+require 'ctrl/business/Tecnicos.php';
 require 'model/business/Person.php';
 require 'querys/business/BusinessQuery.php';
 
