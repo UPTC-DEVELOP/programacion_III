@@ -26,9 +26,12 @@ require_once 'util/FormatType.php';
 require_once 'util/ContentBody.php';
 require_once 'util/ResourcesURL.php';
 require_once 'util/JSONUtil.php';
+require_once 'util/ConfiguracionSeguridad.php';
+require_once 'util/LimitadorSolicitudes.php';
 
 // Modelos de seguridad
 require_once 'model/core/segurity/User.php';
+require_once 'model/core/segurity/AuthenticatedUser.php';
 require_once 'querys/core/SegurityQuery.php';
 
 // Modelos de negocio
@@ -38,6 +41,7 @@ require_once 'model/business/Empleado.php';
 require_once 'model/business/Repuesto.php';
 require_once 'model/business/Vehiculo.php';
 require_once 'model/business/Servicio.php';
+require_once 'model/business/SolicitudInformacion.php';
 
 
 // Consultas de negocio
@@ -48,6 +52,7 @@ require_once 'querys/business/RepuestoQuery.php';
 require_once 'querys/business/FacturacionQuery.php';
 require_once 'querys/business/VehiculoQuery.php';
 require_once 'querys/business/ServicioQuery.php';
+require_once 'querys/business/SolicitudInformacionQuery.php';
 
 // Controladores de negocio
 require_once 'ctrl/business/Persons.php';
@@ -57,6 +62,7 @@ require_once 'ctrl/business/Repuestos.php';
 require_once 'ctrl/business/Facturacion.php';
 require_once 'ctrl/business/Vehiculos.php'; 
 require_once 'ctrl/business/Servicios.php';
+require_once 'ctrl/business/Solicitudes.php';
 
 // Seleccionar formato de respuesta
 $format = isset($_GET[FORMAT]) ? $_GET[FORMAT] : JSON;

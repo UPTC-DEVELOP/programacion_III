@@ -10,7 +10,7 @@
       href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="css/styles.css?v=panther-facturacion-2" />
+    <link rel="stylesheet" href="css/styles.css?v=panther-solicitudes-1" />
   </head>
 
   <body>
@@ -677,6 +677,7 @@
                 name="correo"
                 type="email"
                 required
+                maxlength="254"
                 data-field-purpose="contacto-cliente"
               />
               <span
@@ -766,11 +767,31 @@
               ></span>
             </p>
 
-            <p>
+            <p class="acciones-solicitud">
               <button type="submit" data-action="enviar-solicitud">
                 Solicitar información
               </button>
             </p>
+
+            <div
+              id="notificacion-solicitud"
+              class="notificacion-solicitud"
+              role="status"
+              aria-live="polite"
+              aria-labelledby="titulo-notificacion-solicitud"
+              aria-describedby="texto-notificacion-solicitud"
+              hidden
+            >
+              <span
+                id="icono-notificacion-solicitud"
+                class="icono-notificacion-solicitud"
+                aria-hidden="true"
+              ></span>
+              <div class="contenido-notificacion-solicitud">
+                <strong id="titulo-notificacion-solicitud"></strong>
+                <p id="texto-notificacion-solicitud"></p>
+              </div>
+            </div>
           </form>
         </div>
       </section>
@@ -851,6 +872,7 @@
             <a href="#empleados"> Empleados </a>
             <a href="#repuestos"> Repuestos </a>
             <a href="#facturacion"> Facturación </a>
+            <a href="#solicitudes"> Solicitudes </a>
           </nav>
         </aside>
 
@@ -1959,6 +1981,113 @@
             </form>
           </section>
 
+          <!-- Solicitudes de información -->
+          <section id="solicitudes" class="solicitudes-sistema" hidden>
+            <div class="encabezado-solicitudes">
+              <div>
+                <h2>Solicitudes recibidas</h2>
+                <p id="cantidad-solicitudes">0 solicitudes</p>
+              </div>
+            </div>
+
+            <div class="busqueda-solicitudes">
+              <input
+                type="search"
+                id="buscar-solicitud"
+                maxlength="80"
+                placeholder="Buscar por ID, contacto, taller, correo o teléfono..."
+                aria-label="Buscar solicitudes"
+              />
+            </div>
+
+            <p
+              id="mensaje-solicitudes"
+              class="mensaje-solicitudes"
+              role="status"
+              aria-live="polite"
+              hidden
+            ></p>
+
+            <div class="tabla-solicitudes">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Contacto</th>
+                    <th>Taller</th>
+                    <th>Correo</th>
+                    <th>Teléfono</th>
+                    <th>Plan</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="lista-solicitudes"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <div
+            id="modal-solicitud"
+            class="modal-solicitud"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="titulo-modal-solicitud"
+            hidden
+          >
+            <div class="contenido-modal-solicitud">
+              <div class="cabecera-modal-solicitud">
+                <div>
+                  <h2 id="titulo-modal-solicitud">Detalle de la solicitud</h2>
+                  <p>Consulta la información recibida y gestiona su estado.</p>
+                </div>
+                <button
+                  type="button"
+                  id="cerrar-modal-solicitud"
+                  class="cerrar-modal-solicitud"
+                  aria-label="Cerrar detalle"
+                >
+                  ×
+                </button>
+              </div>
+
+              <dl class="detalle-solicitud">
+                <div><dt>ID</dt><dd id="detalle-solicitud-id"></dd></div>
+                <div><dt>Contacto</dt><dd id="detalle-solicitud-contacto"></dd></div>
+                <div><dt>Taller</dt><dd id="detalle-solicitud-taller"></dd></div>
+                <div><dt>Correo</dt><dd id="detalle-solicitud-correo"></dd></div>
+                <div><dt>Teléfono</dt><dd id="detalle-solicitud-telefono"></dd></div>
+                <div><dt>Número de empleados</dt><dd id="detalle-solicitud-empleados"></dd></div>
+                <div><dt>Plan de interés</dt><dd id="detalle-solicitud-plan"></dd></div>
+                <div><dt>Estado</dt><dd id="detalle-solicitud-estado"></dd></div>
+                <div><dt>Fecha de solicitud</dt><dd id="detalle-solicitud-fecha"></dd></div>
+                <div><dt>Última actualización</dt><dd id="detalle-solicitud-actualizacion"></dd></div>
+                <div><dt>Fecha de cambio de estado</dt><dd id="detalle-solicitud-cambio"></dd></div>
+                <div><dt>Actualizada por</dt><dd id="detalle-solicitud-usuario"></dd></div>
+                <div class="detalle-solicitud-mensaje">
+                  <dt>Mensaje</dt>
+                  <dd id="detalle-solicitud-mensaje"></dd>
+                </div>
+              </dl>
+
+              <form id="formulario-estado-solicitud">
+                <label for="nuevo-estado-solicitud">Cambiar estado</label>
+                <select id="nuevo-estado-solicitud" required></select>
+                <p id="ayuda-estado-solicitud"></p>
+
+                <div class="botones-estado-solicitud">
+                  <button type="button" id="cancelar-estado-solicitud">
+                    Cerrar
+                  </button>
+                  <button type="submit" id="guardar-estado-solicitud">
+                    Actualizar estado
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
           <!-- Repuestos -->
           <section id="repuestos" class="repuestos-sistema" hidden>
             <div class="encabezado-repuestos">
@@ -2122,7 +2251,6 @@
         </div>
       </section>
 
-      <p id="estado-sistema" role="status" aria-live="polite"></p>
     </main>
 
     <footer id="contacto" aria-labelledby="titulo-contacto">
@@ -2206,11 +2334,12 @@
         &copy; 2026 Services Mechanic. Todos los derechos reservados.
       </p>
     </footer>
-    <script src="js/script.js?v=panther-clients-1"></script>
+    <script src="js/script.js?v=panther-solicitudes-1"></script>
     <script src="js/clientes.js?v=panther-clients-1"></script>
     <script src="js/repuestos.js?v=panther-spareparts-1"></script>
     <script src="js/facturacion.js?v=panther-facturacion-4"></script>
     <script src="js/empleados.js?v=panther-empleados-1"></script>
-        <script src="js/vehiculos.js?v=panther-vehiculos-1"></script>
+    <script src="js/vehiculos.js?v=panther-vehiculos-1"></script>
+    <script src="js/solicitudes.js?v=panther-solicitudes-1"></script>
   </body>
 </html>

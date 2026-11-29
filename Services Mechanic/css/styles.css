@@ -4,6 +4,330 @@
   box-sizing: border-box;
 }
 
+/* ============================================================
+   MÓDULO SOLICITUDES
+   ============================================================ */
+
+#sistema .solicitudes-sistema {
+  margin: 32px;
+  padding: 26px;
+  border: 1px solid #dddddd;
+  border-radius: 14px;
+  background-color: #ffffff;
+  box-sizing: border-box;
+}
+
+#sistema .encabezado-solicitudes {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+#sistema .encabezado-solicitudes h2,
+#sistema .contenido-modal-solicitud h2 {
+  margin: 0;
+  color: #111111;
+  font-size: 20px;
+}
+
+#sistema .encabezado-solicitudes p,
+#sistema .cabecera-modal-solicitud p {
+  margin: 6px 0 0;
+  color: #6b7075;
+  font-size: 13px;
+}
+
+#sistema .busqueda-solicitudes {
+  margin-bottom: 16px;
+}
+
+#sistema .busqueda-solicitudes input {
+  width: 520px;
+  max-width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid #d5d9df;
+  border-radius: 8px;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+#sistema .busqueda-solicitudes input:focus,
+#sistema #nuevo-estado-solicitud:focus {
+  border-color: #fbc515;
+}
+
+#sistema .mensaje-solicitudes {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background-color: #f3f3f1;
+  color: #333333;
+  font-size: 13px;
+}
+
+#sistema .mensaje-solicitudes.error {
+  background-color: #fde2e2;
+  color: #a61b14;
+}
+
+#sistema .mensaje-solicitudes.exito {
+  background-color: #e6f4ea;
+  color: #176b32;
+}
+
+#sistema .tabla-solicitudes {
+  width: 100%;
+  overflow-x: auto;
+}
+
+#sistema .tabla-solicitudes table {
+  width: 100%;
+  min-width: 1050px;
+  border-collapse: collapse;
+}
+
+#sistema .tabla-solicitudes th {
+  padding: 13px 12px;
+  background-color: #f3f3f1;
+  color: #555555;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+}
+
+#sistema .tabla-solicitudes td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #dddddd;
+  color: #222222;
+  font-size: 13px;
+  vertical-align: middle;
+}
+
+#sistema .tabla-solicitudes td:nth-child(4) {
+  overflow-wrap: anywhere;
+}
+
+#sistema .estado-solicitud {
+  display: inline-block;
+  padding: 6px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+#sistema .estado-nueva {
+  background-color: #fff4cc;
+  color: #7a5d00;
+}
+
+#sistema .estado-en_gestion {
+  background-color: #e4efff;
+  color: #174f91;
+}
+
+#sistema .estado-atendida {
+  background-color: #e6f4ea;
+  color: #176b32;
+}
+
+#sistema .estado-descartada {
+  background-color: #eeeeee;
+  color: #555555;
+}
+
+#sistema .btn-ver-solicitud {
+  padding: 8px 13px;
+  border: 1px solid #d8dde3;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #111315;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#sistema .btn-ver-solicitud:hover {
+  background-color: #f4f4f4;
+}
+
+#sistema .btn-ver-solicitud:disabled,
+#sistema .modal-solicitud button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+#sistema .modal-solicitud {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background-color: rgba(0, 0, 0, 0.45);
+  box-sizing: border-box;
+}
+
+#sistema .contenido-modal-solicitud {
+  width: 760px;
+  max-width: 100%;
+  max-height: calc(100vh - 40px);
+  padding: 25px;
+  overflow-y: auto;
+  border-radius: 14px;
+  background-color: #ffffff;
+  box-sizing: border-box;
+}
+
+#sistema .cabecera-modal-solicitud {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+#sistema .cerrar-modal-solicitud {
+  border: none;
+  background: transparent;
+  color: #555555;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#sistema .detalle-solicitud {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 22px;
+}
+
+#sistema .detalle-solicitud > div {
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: 9px;
+  background-color: #f7f7f5;
+}
+
+#sistema .detalle-solicitud .detalle-solicitud-mensaje {
+  grid-column: 1 / -1;
+}
+
+#sistema .detalle-solicitud dt {
+  margin-bottom: 5px;
+  color: #6b7075;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+#sistema .detalle-solicitud dd {
+  margin: 0;
+  color: #202124;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+#sistema #formulario-estado-solicitud {
+  padding-top: 20px;
+  border-top: 1px solid #e0e0e0;
+}
+
+#sistema #formulario-estado-solicitud > label {
+  display: block;
+  margin-bottom: 7px;
+  color: #333333;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#sistema #nuevo-estado-solicitud {
+  width: 100%;
+  height: 42px;
+  padding: 0 11px;
+  border: 1px solid #d5d9df;
+  border-radius: 7px;
+  background-color: #ffffff;
+  color: #202124;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+#sistema #ayuda-estado-solicitud {
+  min-height: 18px;
+  margin: 7px 0 0;
+  color: #6b7075;
+  font-size: 12px;
+}
+
+#sistema .botones-estado-solicitud {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+#sistema #cancelar-estado-solicitud,
+#sistema #guardar-estado-solicitud {
+  padding: 11px 17px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#sistema #cancelar-estado-solicitud {
+  border: 1px solid #d5d9df;
+  background-color: #ffffff;
+  color: #222222;
+}
+
+#sistema #guardar-estado-solicitud {
+  border: none;
+  background-color: #fbc515;
+  color: #111111;
+}
+
+#sistema #guardar-estado-solicitud:hover:not(:disabled) {
+  background-color: #eeb900;
+}
+
+@media (max-width: 700px) {
+  #sistema .solicitudes-sistema {
+    margin: 20px;
+    padding: 20px;
+  }
+
+  #sistema .detalle-solicitud {
+    grid-template-columns: 1fr;
+  }
+
+  #sistema .detalle-solicitud .detalle-solicitud-mensaje {
+    grid-column: auto;
+  }
+
+  #sistema .botones-estado-solicitud {
+    flex-direction: column-reverse;
+  }
+
+  #sistema .botones-estado-solicitud button {
+    width: 100%;
+  }
+}
+
 body {
   margin: 0;
   font-family: "Manrope", Arial, sans-serif;
@@ -1785,7 +2109,8 @@ footer#contacto {
 }
 /* Campos que ocupan las dos columnas */
 #solicitud-servicio form p:has(textarea),
-#solicitud-servicio form p:last-child {
+#solicitud-servicio .acciones-solicitud,
+#solicitud-servicio .notificacion-solicitud {
   grid-column: 1 / -1;
 }
 
@@ -1851,34 +2176,71 @@ footer#contacto {
   transform: translateY(-2px);
 }
 
-/* Mensaje de estado (confirmación / error general) */
-#estado-sistema {
-  max-width: 720px;
-  margin: 24px auto 0;
-  padding: 0;
-  text-align: center;
-  font-weight: 700;
+/* Notificación exclusiva del formulario de solicitud */
+#solicitud-servicio .notificacion-solicitud {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 16px 18px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: #ffffff;
+  background-color: #141817;
+  border: 1px solid rgba(76, 181, 112, 0.55);
   border-radius: 10px;
-  transition: padding 0.2s;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
 }
-#estado-sistema:empty {
+
+#solicitud-servicio .notificacion-solicitud[hidden] {
   display: none;
 }
 
-#estado-sistema:not(:empty) {
-  padding: 16px 20px;
+#solicitud-servicio .notificacion-solicitud.error {
+  border-color: rgba(215, 82, 82, 0.62);
 }
 
-#estado-sistema.exito {
-  background-color: rgba(58, 168, 87, 0.18);
-  color: #6fcf8c;
-  border: 1px solid rgba(58, 168, 87, 0.4);
+#solicitud-servicio .icono-notificacion-solicitud {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+  background-color: rgba(58, 168, 87, 0.24);
+  border: 1px solid rgba(76, 181, 112, 0.7);
+  border-radius: 50%;
 }
 
-#estado-sistema.error {
-  background-color: rgba(224, 90, 90, 0.18);
-  color: #ff9b9b;
-  border: 1px solid rgba(224, 90, 90, 0.4);
+#solicitud-servicio .notificacion-solicitud.error .icono-notificacion-solicitud {
+  background-color: rgba(215, 82, 82, 0.2);
+  border-color: rgba(215, 82, 82, 0.7);
+}
+
+#solicitud-servicio .contenido-notificacion-solicitud {
+  min-width: 0;
+}
+
+#solicitud-servicio .contenido-notificacion-solicitud strong {
+  display: block;
+  margin: 1px 0 4px;
+  color: #ffffff;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+#solicitud-servicio .contenido-notificacion-solicitud p {
+  margin: 0;
+  display: block;
+  color: #f0f3f1;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 /* --- Pantallas grandes: dos columnas lado a lado --- */
@@ -1901,8 +2263,18 @@ footer#contacto {
     padding: 24px;
   }
   #solicitud-servicio form p:has(textarea),
-  #solicitud-servicio form p:last-child {
+  #solicitud-servicio .acciones-solicitud,
+  #solicitud-servicio .notificacion-solicitud {
     grid-column: auto;
+  }
+
+  #solicitud-servicio .notificacion-solicitud {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  #solicitud-servicio .contenido-notificacion-solicitud strong {
+    font-size: 15px;
   }
 }
 /*ASIDE - INFORMACIÓN COMPLEMENTARIA*/
@@ -2124,10 +2496,6 @@ footer#contacto .derechos-footer {
     font-size: 1em;
     padding: 1em 1.75em;
     border-radius: 0.625em;
-  }
-
-  #estado-sistema {
-    font-size: 1.0625em;
   }
 
 }
@@ -3369,7 +3737,8 @@ footer#contacto .mapa-footer iframe {
     }
 
     #solicitud-servicio form p:has(textarea),
-    #solicitud-servicio form p:last-child {
+    #solicitud-servicio .acciones-solicitud,
+    #solicitud-servicio .notificacion-solicitud {
         grid-column: auto;
     }
 

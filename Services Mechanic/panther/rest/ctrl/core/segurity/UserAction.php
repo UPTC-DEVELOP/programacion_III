@@ -78,6 +78,78 @@ class UserAction implements IRequest
     }
 
     /**
+     * Devuelve el usuario y su rol activo a partir del token recibido.
+     *
+     * @return AuthenticatedUser
+     * @throws ExcepcionAPI con 401 si el token falta o no es valido.
+     */
+    public static function authenticatedUser()
+    {
+        $keyAPI = self::authorizationToken();
+
+        if ($keyAPI === null) {
+            throw new ExcepcionAPI(UNAUTHORIZED, ST401, error_KeyAPI);
+        }
+
+        $statement = Connection::getInstance()
+            ->getConnection()
+            ->prepare(SELECT_AUTHENTICATED_USER_WITH_ROLE);
+        $statement->bindValue(1, $keyAPI, PDO::PARAM_STR);
+        $statement->execute();
+        $row = $statement->fetch(PDO::FETCH_ASSOC);
+
+        if ($row === false) {
+            throw new ExcepcionAPI(UNAUTHORIZED, ST401, error_KeyAPI);
+        }
+
+        return AuthenticatedUser::fromRow($row);
+    }
+
+    /**
+     * Autoriza por nombres exactos de rol y devuelve el contexto autenticado.
+     *
+     * @param array $allowedRoleNames
+     * @return AuthenticatedUser
+     * @throws ExcepcionAPI con 403 si el rol no esta autorizado.
+     */
+    public static function authorizeRoles($allowedRoleNames)
+    {
+        if (!is_array($allowedRoleNames) || count($allowedRoleNames) === 0) {
+            throw new InvalidArgumentException('Se requiere al menos un rol autorizado.');
+        }
+
+        foreach ($allowedRoleNames as $roleName) {
+            if (!is_string($roleName) || trim($roleName) === '') {
+                throw new InvalidArgumentException('La lista de roles autorizados no es valida.');
+            }
+        }
+
+        $authenticatedUser = self::authenticatedUser();
+
+        if (!in_array($authenticatedUser->nombreRol, $allowedRoleNames, true)) {
+            throw new ExcepcionAPI(
+                FORBIDDEN,
+                ST403,
+                'El usuario autenticado no tiene autorizacion administrativa.'
+            );
+        }
+
+        return $authenticatedUser;
+    }
+
+    /**
+     * Autoriza los roles administrativos configurados sin asumir su ID.
+     *
+     * @return AuthenticatedUser
+     */
+    public static function authorizeAdministrator()
+    {
+        return self::authorizeRoles(
+            ConfiguracionSeguridad::obtenerRolesAdministrativos()
+        );
+    }
+
+    /**
      * Obtiene el token sin depender exclusivamente de Apache.
      * Acepta Bearer como formato recomendado y conserva el token directo legado.
      *

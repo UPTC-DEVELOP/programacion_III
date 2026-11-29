@@ -127,7 +127,12 @@ const datosTaller = {
 document.addEventListener("DOMContentLoaded", () => {
 
   const formulario = document.getElementById("form-solicitud");
-  const estadoSistema = document.getElementById("estado-sistema");
+  const notificacionSolicitud = document.getElementById("notificacion-solicitud");
+  const iconoNotificacion = document.getElementById("icono-notificacion-solicitud");
+  const tituloNotificacion = document.getElementById("titulo-notificacion-solicitud");
+  const textoNotificacion = document.getElementById("texto-notificacion-solicitud");
+  const botonEnviar = formulario?.querySelector('button[type="submit"]');
+  const SOLICITUDES_ENDPOINT = "./panther/rest/solicitudes";
 
   if (!formulario) return;
 
@@ -183,14 +188,32 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function mostrarMensajeEstado(texto, tipo) {
 
-    if (!estadoSistema) return;
+    if (
+      !notificacionSolicitud ||
+      !iconoNotificacion ||
+      !tituloNotificacion ||
+      !textoNotificacion
+    ) return;
 
-    estadoSistema.textContent = texto;
-    estadoSistema.classList.remove("exito", "error");
-    estadoSistema.classList.add(tipo);
+    const esExito = tipo === "exito";
+
+    iconoNotificacion.textContent = esExito ? "✓" : "!";
+    tituloNotificacion.textContent = esExito
+      ? "¡Solicitud recibida!"
+      : "No fue posible enviar la solicitud";
+    textoNotificacion.textContent = texto;
+    notificacionSolicitud.classList.remove("exito", "error");
+    notificacionSolicitud.classList.add(esExito ? "exito" : "error");
+    notificacionSolicitud.hidden = false;
   }
 
-  formulario.addEventListener("submit", (evento) => {
+  function ocultarMensajeEstado() {
+    if (notificacionSolicitud) {
+      notificacionSolicitud.hidden = true;
+    }
+  }
+
+  formulario.addEventListener("submit", async (evento) => {
 
     evento.preventDefault();
 
@@ -224,22 +247,84 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const nombre =
-      formulario.querySelector("#nombre").value.trim();
+    const nombre = formulario.querySelector("#nombre").value.trim();
+    const taller = formulario.querySelector("#taller").value.trim();
+    const numeroEmpleados = formulario
+      .querySelector("#num-empleados")
+      .value.trim();
+    const textoOriginalBoton = botonEnviar?.textContent || "Solicitar información";
+    const payload = {
+      nombreContacto: nombre,
+      nombreTaller: taller,
+      correo: formulario.querySelector("#correo").value.trim(),
+      telefono: formulario.querySelector("#telefono").value.trim(),
+      numeroEmpleados: numeroEmpleados === "" ? null : Number(numeroEmpleados),
+      planInteres: formulario.querySelector("#plan-interes").value,
+      mensaje: formulario.querySelector("#mensaje").value.trim()
+    };
 
-    const taller =
-      formulario.querySelector("#taller").value.trim();
+    ocultarMensajeEstado();
 
-    mostrarMensajeEstado(
-      `¡Gracias, ${nombre}! Registramos la solicitud de "${taller}". Un asesor te contactará pronto.`,
-      "exito"
-    );
+    if (botonEnviar) {
+      botonEnviar.disabled = true;
+      botonEnviar.textContent = "Enviando...";
+    }
 
-    formulario.reset();
+    try {
+      const respuesta = await fetch(SOLICITUDES_ENDPOINT, {
+        method: "POST",
+        cache: "no-store",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+      let contenido;
 
-    campos.forEach((campo) => {
-      campo.classList.remove("campo-invalido");
-    });
+      try {
+        contenido = await respuesta.json();
+      } catch (error) {
+        throw new Error("El servidor devolvió una respuesta no válida.");
+      }
+
+      const codigo = Number(contenido && contenido.code);
+      const respuestaExitosa =
+        (respuesta.status === 201 || respuesta.status === 202) &&
+        codigo === respuesta.status &&
+        respuesta.ok;
+
+      if (!respuestaExitosa) {
+        const mensajeServidor =
+          typeof contenido?.data === "string"
+            ? contenido.data
+            : typeof contenido?.data?.mensaje === "string"
+              ? contenido.data.mensaje
+              : "No fue posible registrar la solicitud. Intenta nuevamente.";
+        throw new Error(mensajeServidor);
+      }
+
+      mostrarMensajeEstado(
+        `¡Gracias, ${nombre}! Registramos la solicitud de "${taller}". Un asesor te contactará pronto.`,
+        "exito"
+      );
+      formulario.reset();
+      campos.forEach((campo) => campo.classList.remove("campo-invalido"));
+    } catch (error) {
+      mostrarMensajeEstado(
+        error instanceof TypeError
+          ? "No fue posible conectar con el servidor. Conservamos los datos para que intentes nuevamente."
+          : error instanceof Error
+            ? error.message
+            : "No fue posible registrar la solicitud. Conservamos los datos ingresados.",
+        "error"
+      );
+    } finally {
+      if (botonEnviar) {
+        botonEnviar.disabled = false;
+        botonEnviar.textContent = textoOriginalBoton;
+      }
+    }
 
   });
 
