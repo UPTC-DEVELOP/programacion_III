@@ -8,6 +8,16 @@
  * Recursos existentes para servicios restFul
  */
 
+
+<?php
+/**<b>Descripcion:</b> Clase que <br/> Contiene las constantes para acceso a servicios restFul
+ * <b>Caso de Uso:</b> PANTHER-Seguridad <br/>
+ * @author Josué Nicolás Pinzón Villamil
+ */
+
+/**
+ * Recursos existentes para servicios restFul
+ */
 define("RESOURCES_URL", array(
     'users',
     'useraction',
@@ -17,6 +27,12 @@ define("RESOURCES_URL", array(
     'locations',
     'cargos',
     'especialidades',
+    'tecnicos',
+    'productos',
+    'countries',
+    'states',
+    'cities',
+    'servicios'
     'tecnicos',
     'vehiculos'
 ));
@@ -31,3 +47,4 @@ define("AUTHORIZATION", "authorization");
  */
 define("INIT_TABLE", "init");
 ?>
+
