@@ -237,9 +237,8 @@
             <header class="section-header">
                 <span class="red-bar" aria-hidden="true"></span>
                 <h2 id="booking-heading" class="section-title">RESERVA TU VISITA ONLINE</h2>
-                <p class="section-subtitle">Agenda tu cita técnica con nuestros mecánicos certificados. Validación en
-                    tiempo
-                    real y confirmación inmediata.</p>
+                <p class="section-subtitle">Solicita tu cita técnica con nuestros mecánicos certificados. Nuestro equipo
+                    se comunicará contigo para confirmar la disponibilidad.</p>
             </header>
 
             <form id="form-reserva" class="booking-form" data-user-role="cliente"
@@ -257,7 +256,7 @@
                     <!-- Email -->
                     <section class="form-field">
                         <label for="email" class="form-label">Correo Electrónico *</label>
-                        <input id="email" name="email" type="email" class="form-input" required
+                        <input id="email" name="email" type="email" class="form-input" maxlength="254" required
                             placeholder="tuemail@ejemplo.com" aria-required="true">
                     </section>
 
@@ -265,7 +264,7 @@
                     <section class="form-field">
                         <label for="telefono" class="form-label">Teléfono de Contacto *</label>
                         <input id="telefono" name="telefono" type="tel" class="form-input" required
-                            pattern="^[0-9+\s-]{7,15}$" title="Ingresa un teléfono válido de entre 7 y 15 dígitos"
+                            pattern="^[0-9+\s\-]{7,15}$" title="Ingresa un teléfono válido de entre 7 y 15 dígitos"
                             placeholder="Ej. 914-123-456" aria-required="true">
                     </section>
 
@@ -294,14 +293,14 @@
                     <!-- Vehículo -->
                     <section class="form-field">
                         <label for="vehiculo" class="form-label">Marca, Modelo y Año del Vehículo</label>
-                        <input id="vehiculo" name="vehiculo" type="text" class="form-input"
+                        <input id="vehiculo" name="vehiculo" type="text" class="form-input" maxlength="150"
                             placeholder="Ej. Renault Duster 2021">
                     </section>
 
                     <!-- Mensaje o detalle de avería -->
                     <section class="form-field full-width">
                         <label for="mensaje" class="form-label">Detalles Adicionales o Síntomas de la Avería</label>
-                        <textarea id="mensaje" name="mensaje" rows="4" class="form-textarea"
+                        <textarea id="mensaje" name="mensaje" rows="4" class="form-textarea" maxlength="2000"
                             placeholder="Describe si escuchas ruidos anormales, pérdida de potencia, vibración al frenar o si requieres mantenimiento rutinario..."></textarea>
                     </section>
                 </section>

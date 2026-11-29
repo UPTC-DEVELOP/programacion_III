@@ -46,7 +46,7 @@ function inicializarFormulario() {
         return;
     }
 
-    formulario.addEventListener("submit", function (evento) {
+    formulario.addEventListener("submit", async function (evento) {
 
         evento.preventDefault();
 
@@ -57,10 +57,6 @@ function inicializarFormulario() {
         const servicio = document.getElementById("servicio");
         const vehiculo = document.getElementById("vehiculo");
         const mensaje = document.getElementById("mensaje");
-
-        const notificacion =
-            document.getElementById("notificacion-reserva");
-
 
         /* Validación HTML */
 
@@ -142,63 +138,59 @@ function inicializarFormulario() {
            ================================================= */
 
         const datosReserva = {
-
             nombre: nombre.value.trim(),
-
             correo: correo.value.trim(),
-
             telefono: telefono.value.trim(),
-
             fecha: fecha.value,
-
             servicio: servicio.value,
-
             vehiculo: vehiculo.value.trim(),
-
-            mensaje: mensaje.value.trim(),
-
-            fechaRegistro: new Date().toISOString()
-
+            mensaje: mensaje.value.trim()
         };
 
+        const botonEnviar = document.getElementById("btn-enviar-reserva");
+        botonEnviar.disabled = true;
 
-        /* =================================================
-           GUARDAR EN LOCAL STORAGE
-           ================================================= */
+        try {
+            const respuesta = await fetch("../panther-api/ReservasPublicas", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Accept: "application/json"
+                },
+                body: JSON.stringify(datosReserva)
+            });
+            let resultado;
+            try {
+                resultado = await respuesta.json();
+            } catch {
+                throw new Error("El servidor devolvió una respuesta inválida.");
+            }
 
-        localStorage.setItem(
-            "ultimaSolicitudServiAuto",
-            JSON.stringify(datosReserva)
-        );
+            if (!respuesta.ok || resultado.state !== "CREATE") {
+                const detalle = resultado.data || resultado.message;
+                throw new Error(
+                    typeof detalle === "string"
+                        ? detalle
+                        : "No se pudo enviar la solicitud. Intenta de nuevo."
+                );
+            }
 
-
-        /* =================================================
-           MENSAJE DE CONFIRMACIÓN
-           ================================================= */
-
-        const mensajeConfirmacion =
-            `¡Reserva enviada correctamente, ${datosReserva.nombre}! 
-            
-Servicio: ${datosReserva.servicio}
-
-Fecha solicitada: ${datosReserva.fecha}
-
-Nos comunicaremos contigo al correo ${datosReserva.correo} o al teléfono ${datosReserva.telefono}.`;
-
-
-        mostrarMensaje(
-            mensajeConfirmacion,
-            "exito"
-        );
-
-
-        /* =================================================
-           LIMPIAR FORMULARIO
-           ================================================= */
-
-        formulario.reset();
-
-        inicializarFecha();
+            mostrarMensaje(
+                `¡Solicitud registrada, ${datosReserva.nombre}! Nos comunicaremos contigo para confirmar la disponibilidad.`,
+                "exito"
+            );
+            formulario.reset();
+            inicializarFecha();
+        } catch (error) {
+            mostrarMensaje(
+                error instanceof TypeError
+                    ? "No se pudo conectar con el servidor. Intenta de nuevo más tarde."
+                    : error.message,
+                "error"
+            );
+        } finally {
+            botonEnviar.disabled = false;
+        }
 
     });
 }

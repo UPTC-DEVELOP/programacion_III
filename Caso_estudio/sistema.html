@@ -189,18 +189,16 @@
                         <button type="button" class="boton-cerrar cerrar-modal-cliente"
                             aria-label="Cerrar formulario">×</button>
                     </header>
-                    <label class="campo-formulario" for="id-cliente">ID
-                        <input type="text" id="id-cliente" readonly />
-                    </label>
-                    <label class="campo-formulario" for="nombres-cliente">Nombres
+                    <input type="hidden" id="id-cliente" />
+                    <label class="campo-formulario" for="nombres-cliente">Nombres <span class="requerido">*</span>
                         <input type="text" id="nombres-cliente" data-prop="nombres" maxlength="40" required />
                         <small class="error-campo" id="error-nombres-cliente"></small>
                     </label>
-                    <label class="campo-formulario" for="apellidos-cliente">Apellidos
+                    <label class="campo-formulario" for="apellidos-cliente">Apellidos <span class="requerido">*</span>
                         <input type="text" id="apellidos-cliente" data-prop="apellidos" maxlength="40" required />
                         <small class="error-campo" id="error-apellidos-cliente"></small>
                     </label>
-                    <label class="campo-formulario" for="tipo-identificacion-cliente">Tipo de identificación
+                    <label class="campo-formulario" for="tipo-identificacion-cliente">Tipo de identificación <span class="requerido">*</span>
                         <select id="tipo-identificacion-cliente" data-prop="tipoIdentificacion" required>
                             <option value="">Seleccionar tipo</option>
                             <option value="Cédula de ciudadanía">Cédula de ciudadanía</option>
@@ -210,21 +208,21 @@
                         </select>
                         <small class="error-campo" id="error-tipo-identificacion-cliente"></small>
                     </label>
-                    <label class="campo-formulario" for="numero-identificacion-cliente">Número de identificación
+                    <label class="campo-formulario" for="numero-identificacion-cliente">Número de identificación <span class="requerido">*</span>
                         <input type="text" id="numero-identificacion-cliente" data-prop="numeroIdentificacion"
                             maxlength="20" required />
                         <small class="error-campo" id="error-numero-identificacion-cliente"></small>
                     </label>
-                    <label class="campo-formulario" for="telefono-cliente">Teléfono
+                    <label class="campo-formulario" for="telefono-cliente">Teléfono <span class="requerido">*</span>
                         <input type="tel" id="telefono-cliente" data-prop="telefono" maxlength="10" inputmode="numeric"
                             required />
                         <small class="error-campo" id="error-telefono-cliente"></small>
                     </label>
-                    <label class="campo-formulario" for="direccion-cliente">Dirección
+                    <label class="campo-formulario" for="direccion-cliente">Dirección <span class="requerido">*</span>
                         <input type="text" id="direccion-cliente" data-prop="direccion" maxlength="80" required />
                         <small class="error-campo" id="error-direccion-cliente"></small>
                     </label>
-                    <label class="campo-formulario" for="correo-cliente">Correo electrónico
+                    <label class="campo-formulario" for="correo-cliente">Correo electrónico <span class="requerido">*</span>
                         <input type="email" id="correo-cliente" data-prop="correo" maxlength="80" required />
                         <small class="error-campo" id="error-correo-cliente"></small>
                     </label>
@@ -246,29 +244,29 @@
                             aria-label="Cerrar formulario">×</button>
                     </header>
                     <input type="hidden" id="vehiculo-id" />
-                    <label class="campo-formulario" for="vehiculo-placa">Placa
+                    <label class="campo-formulario" for="vehiculo-placa">Placa <span class="requerido">*</span>
                         <input type="text" id="vehiculo-placa" data-prop="placa" maxlength="10" required />
                         <small class="error-campo" id="error-vehiculo-placa"></small>
                     </label>
-                    <label class="campo-formulario" for="vehiculo-modelo">Modelo
+                    <label class="campo-formulario" for="vehiculo-modelo">Modelo <span class="requerido">*</span>
                         <input type="text" id="vehiculo-modelo" data-prop="modelo" maxlength="40" required />
                         <small class="error-campo" id="error-vehiculo-modelo"></small>
                     </label>
-                    <label class="campo-formulario" for="vehiculo-color">Color
+                    <label class="campo-formulario" for="vehiculo-color">Color <span class="requerido">*</span>
                         <input type="text" id="vehiculo-color" data-prop="color" maxlength="30" required />
                         <small class="error-campo" id="error-vehiculo-color"></small>
                     </label>
-                    <label class="campo-formulario" for="vehiculo-propietario">Propietario
+                    <label class="campo-formulario" for="vehiculo-propietario">Propietario <span class="requerido">*</span>
                         <select id="vehiculo-propietario" data-prop="propietarioId" required>
                             <option value="">Seleccionar propietario</option>
                         </select>
                         <small class="error-campo" id="error-vehiculo-propietario"></small>
                     </label>
-                    <label class="campo-formulario" for="vehiculo-fecha-ingreso">Fecha de ingreso
+                    <label class="campo-formulario" for="vehiculo-fecha-ingreso">Fecha de ingreso <span class="requerido">*</span>
                         <input type="date" id="vehiculo-fecha-ingreso" data-prop="fechaIngreso" required />
                         <small class="error-campo" id="error-vehiculo-fecha-ingreso"></small>
                     </label>
-                    <label class="campo-formulario" for="vehiculo-hora-ingreso">Hora de ingreso
+                    <label class="campo-formulario" for="vehiculo-hora-ingreso">Hora de ingreso <span class="requerido">*</span>
                         <input type="time" id="vehiculo-hora-ingreso" data-prop="horaIngreso" required />
                         <small class="error-campo" id="error-vehiculo-hora-ingreso"></small>
                     </label>
@@ -391,7 +389,7 @@
 
                     <!-- CLIENTE -->
                     <label class="campo-formulario" for="servicio-cliente">
-                        Cliente
+                        Cliente <span class="requerido">*</span>
                         <select id="servicio-cliente" required>
                             <option value="">Seleccionar cliente</option>
                         </select>
@@ -400,7 +398,7 @@
 
                     <!-- VEHÍCULO -->
                     <label class="campo-formulario" for="servicio-vehiculo">
-                        Vehículo
+                        Vehículo <span class="requerido">*</span>
                         <select id="servicio-vehiculo" required>
                             <option value="">Seleccionar vehículo</option>
                         </select>
@@ -409,7 +407,7 @@
 
                     <!-- EMPLEADO -->
                     <label class="campo-formulario" for="servicio-empleado">
-                        Empleado responsable
+                        Empleado responsable <span class="requerido">*</span>
                         <select id="servicio-empleado" required>
                             <option value="">Seleccionar empleado</option>
                         </select>
@@ -418,7 +416,7 @@
 
                     <!-- ESTADO -->
                     <label class="campo-formulario" for="servicio-estado">
-                        Estado del servicio
+                        Estado del servicio <span class="requerido">*</span>
                         <select id="servicio-estado" required>
                             <option value="">Seleccionar estado</option>
                             <option value="Pendiente">Pendiente</option>
@@ -430,7 +428,7 @@
 
                     <!-- PRIORIDAD -->
                     <label class="campo-formulario" for="servicio-prioridad">
-                        Prioridad
+                        Prioridad <span class="requerido">*</span>
                         <select id="servicio-prioridad" required>
                             <option value="">Seleccionar prioridad</option>
                             <option value="Baja">Baja</option>
@@ -443,28 +441,28 @@
 
                     <!-- FECHA INICIO -->
                     <label class="campo-formulario" for="servicio-fecha-inicio">
-                        Fecha de inicio
+                        Fecha de inicio <span class="requerido">*</span>
                         <input type="date" id="servicio-fecha-inicio" required>
                         <small class="error-campo" id="error-servicio-fecha-inicio"></small>
                     </label>
 
                     <!-- FECHA FIN -->
                     <label class="campo-formulario" for="servicio-fecha-fin">
-                        Fecha estimada de finalización
+                        Fecha estimada de finalización <span class="requerido">*</span>
                         <input type="date" id="servicio-fecha-fin" required>
                         <small class="error-campo" id="error-servicio-fecha-fin"></small>
                     </label>
 
                     <!-- HORAS -->
                     <label class="campo-formulario" for="servicio-horas">
-                        Horas empleadas
+                        Horas empleadas <span class="requerido">*</span>
                         <input type="number" id="servicio-horas" min="0" step="0.01" value="0" required>
                         <small class="error-campo" id="error-servicio-horas"></small>
                     </label>
 
                     <!-- VALOR MANO DE OBRA -->
                     <label class="campo-formulario" for="servicio-mano-obra">
-                        Valor mano de obra
+                        Valor mano de obra <span class="requerido">*</span>
                         <input type="number" id="servicio-mano-obra" min="0.01" step="0.01" placeholder="0.00" required>
                         <small class="error-campo" id="error-servicio-mano-obra"></small>
                     </label>
@@ -479,7 +477,7 @@
 
                     <!-- DESCRIPCIÓN -->
                     <label class="campo-formulario" for="servicio-descripcion">
-                        Descripción del servicio
+                        Descripción del servicio <span class="requerido">*</span>
                         <textarea id="servicio-descripcion" rows="5" maxlength="500"
                             placeholder="Describa el trabajo realizado o a realizar" required></textarea>
                         <small class="error-campo" id="error-servicio-descripcion"></small>
@@ -568,18 +566,16 @@
                         <button type="button" class="boton-cerrar cerrar-modal-empleado"
                             aria-label="Cerrar formulario">×</button>
                     </header>
-                    <label class="campo-formulario" for="id-empleado">ID
-                        <input type="text" id="id-empleado" readonly />
-                    </label>
-                    <label class="campo-formulario" for="nombres-empleado">Nombres
+                    <input type="hidden" id="id-empleado" />
+                    <label class="campo-formulario" for="nombres-empleado">Nombres <span class="requerido">*</span>
                         <input type="text" id="nombres-empleado" data-prop="nombres" maxlength="40" required />
                         <small class="error-campo" id="error-nombres-empleado"></small>
                     </label>
-                    <label class="campo-formulario" for="apellidos-empleado">Apellidos
+                    <label class="campo-formulario" for="apellidos-empleado">Apellidos <span class="requerido">*</span>
                         <input type="text" id="apellidos-empleado" data-prop="apellidos" maxlength="40" required />
                         <small class="error-campo" id="error-apellidos-empleado"></small>
                     </label>
-                    <label class="campo-formulario" for="tipo-identificacion-empleado">Tipo de identificación
+                    <label class="campo-formulario" for="tipo-identificacion-empleado">Tipo de identificación <span class="requerido">*</span>
                         <select id="tipo-identificacion-empleado" data-prop="tipoIdentificacion" required>
                             <option value="">Seleccionar tipo</option>
                             <option value="Cédula de ciudadanía">Cédula de ciudadanía</option>
@@ -589,30 +585,30 @@
                         </select>
                         <small class="error-campo" id="error-tipo-identificacion-empleado"></small>
                     </label>
-                    <label class="campo-formulario" for="identificacion-empleado">Identificación
+                    <label class="campo-formulario" for="identificacion-empleado">Identificación <span class="requerido">*</span>
                         <input type="text" id="identificacion-empleado" data-prop="identificacion" maxlength="20"
                             required />
                         <small class="error-campo" id="error-identificacion-empleado"></small>
                     </label>
-                    <label class="campo-formulario" for="telefono-empleado">Teléfono
+                    <label class="campo-formulario" for="telefono-empleado">Teléfono <span class="requerido">*</span>
                         <input type="tel" id="telefono-empleado" data-prop="telefono" maxlength="10" inputmode="numeric"
                             placeholder="3001234567" required />
                         <small class="error-campo" id="error-telefono-empleado"></small>
                     </label>
-                    <label class="campo-formulario" for="direccion-empleado">Dirección
+                    <label class="campo-formulario" for="direccion-empleado">Dirección <span class="requerido">*</span>
                         <input type="text" id="direccion-empleado" data-prop="direccion" maxlength="80" required />
                         <small class="error-campo" id="error-direccion-empleado"></small>
                     </label>
-                    <label class="campo-formulario" for="cargo-empleado">Cargo
+                    <label class="campo-formulario" for="cargo-empleado">Cargo <span class="requerido">*</span>
                         <input type="text" id="cargo-empleado" data-prop="cargo" maxlength="30" required />
                         <small class="error-campo" id="error-cargo-empleado"></small>
                     </label>
-                    <label class="campo-formulario" for="especialidad-empleado">Especialidad
+                    <label class="campo-formulario" for="especialidad-empleado">Especialidad <span class="requerido">*</span>
                         <input type="text" id="especialidad-empleado" data-prop="especialidad" maxlength="30"
                             required />
                         <small class="error-campo" id="error-especialidad-empleado"></small>
                     </label>
-                    <label class="campo-formulario" for="estado-empleado">Estado
+                    <label class="campo-formulario" for="estado-empleado">Estado <span class="requerido">*</span>
                         <select id="estado-empleado" data-prop="estado" required>
                             <option value="Disponible">Disponible</option>
                             <option value="Ocupado">Ocupado</option>
@@ -686,35 +682,35 @@
                         <button type="button" class="boton-cerrar cerrar-modal-repuesto"
                             aria-label="Cerrar formulario">×</button>
                     </header>
-                    <label class="campo-formulario" for="referencias-repuesto">Referencias
+                    <label class="campo-formulario" for="referencias-repuesto">Referencias <span class="requerido">*</span>
                         <input type="text" id="referencias-repuesto" data-prop="referencia" maxlength="40" required />
                         <small class="error-campo" id="error-referencias-repuesto"></small>
                     </label>
-                    <label class="campo-formulario" for="descripcion-repuesto">Descripción
+                    <label class="campo-formulario" for="descripcion-repuesto">Descripción <span class="requerido">*</span>
                         <input type="text" id="descripcion-repuesto" data-prop="descripcion" maxlength="100" required />
                         <small class="error-campo" id="error-descripcion-repuesto"></small>
                     </label>
-                    <label class="campo-formulario" for="marca-repuesto">Marca
+                    <label class="campo-formulario" for="marca-repuesto">Marca <span class="requerido">*</span>
                         <input type="text" id="marca-repuesto" data-prop="marca" maxlength="40" required />
                         <small class="error-campo" id="error-marca-repuesto"></small>
                     </label>
-                    <label class="campo-formulario" for="precio-unitario-repuesto">Precio Unitario
+                    <label class="campo-formulario" for="precio-unitario-repuesto">Precio Unitario <span class="requerido">*</span>
                         <input type="number" id="precio-unitario-repuesto" data-prop="precio" min="0.01" step="0.01"
                             placeholder="$0.00" required />
                         <small class="error-campo" id="error-precio-unitario-repuesto"></small>
                     </label>
-                    <label class="campo-formulario" for="stock-repuesto">Stock actual
+                    <label class="campo-formulario" for="stock-repuesto">Stock actual <span class="requerido">*</span>
                         <input type="number" id="stock-repuesto" data-prop="stock" min="0" step="1" placeholder="0"
                             required />
                         <small class="error-campo" id="error-stock-repuesto"></small>
                     </label>
-                    <label class="campo-formulario" for="stock-minimo">Stock mínimo
+                    <label class="campo-formulario" for="stock-minimo">Stock mínimo <span class="requerido">*</span>
                         <input type="number" id="stock-minimo" data-prop="stockMinimo" min="0" step="1" placeholder="0"
                             required />
                         <small class="error-campo" id="error-stock-minimo"></small>
                     </label>
 
-                    <label class="campo-formulario" for="stock-maximo"> Stock máximo
+                    <label class="campo-formulario" for="stock-maximo"> Stock máximo <span class="requerido">*</span>
                         <input type="number" id="stock-maximo" data-prop="stockMaximo" min="0" step="1" placeholder="0"
                             required />
                         <small class="error-campo" id="error-stock-maximo"></small>
@@ -745,19 +741,19 @@
                     <p id="aviso-configuracion-permisos" role="status"></p>
 
                     <label class="campo-formulario" for="config-utilidad">
-                        Porcentaje de utilidad (%)
+                        Porcentaje de utilidad (%) <span class="requerido">*</span>
                         <input type="number" id="config-utilidad" min="0" max="100" step="0.01" required
                             placeholder="Ejemplo: 20" />
                     </label>
 
                     <label class="campo-formulario" for="config-iva">
-                        Porcentaje de IVA (%)
+                        Porcentaje de IVA (%) <span class="requerido">*</span>
                         <input type="number" id="config-iva" min="0.01" step="0.01" required
                             placeholder="Ejemplo: 19" />
                     </label>
 
                     <label class="campo-formulario" for="config-mano-obra">
-                        Valor de mano de obra por hora (COP)
+                        Valor de mano de obra por hora (COP) <span class="requerido">*</span>
                         <input type="number" id="config-mano-obra" min="0.01" step="1" required
                             placeholder="Ejemplo: 50000" />
                     </label>
@@ -804,8 +800,7 @@
                     </div>
                     <search class="campo-busqueda" aria-label="Buscar facturas">
                         <label for="buscar-facturas">Buscar factura</label>
-                        <input type="search" id="buscar-facturas"
-                            placeholder="Número, cliente o estado" />
+                        <input type="search" id="buscar-facturas" placeholder="Número, cliente o estado" />
                     </search>
                     <button type="button" class="boton-principal btn-nueva-factura">＋ Nueva factura electrónica</button>
                 </header>
@@ -861,13 +856,13 @@
                         </div>
                     </div>
                     <div class="datos-emision">
-                        <label class="campo-formulario" for="nit-emisor">NIT de la empresa (sin dígito de verificación)
+                        <label class="campo-formulario" for="nit-emisor">NIT de la empresa (sin dígito de verificación) <span class="requerido">*</span>
                             <input type="text" id="nit-emisor" inputmode="numeric" maxlength="20" required />
                         </label>
-                        <label class="campo-formulario" for="resolucion-factura">Número de resolución
+                        <label class="campo-formulario" for="resolucion-factura">Número de resolución <span class="requerido">*</span>
                             <input type="text" id="resolucion-factura" maxlength="30" required />
                         </label>
-                        <label class="campo-formulario" for="numero-documento-comercial">Número de documento comercial
+                        <label class="campo-formulario" for="numero-documento-comercial">Número de documento comercial <span class="requerido">*</span>
                             <input type="text" id="numero-documento-comercial" maxlength="40" required />
                         </label>
                         <label class="campo-formulario" for="tipo-factura"><span class="titulo-campo">Tipo de factura
@@ -953,7 +948,7 @@
                                 <option value="tarjeta-debito">Tarjeta débito</option>
                             </select>
                         </label>
-                        <label class="campo-formulario" for="naturaleza-cliente-factura">Naturaleza del cliente
+                        <label class="campo-formulario" for="naturaleza-cliente-factura">Naturaleza del cliente <span class="requerido">*</span>
                             <select id="naturaleza-cliente-factura" required>
                                 <option value="NATURALES">Natural</option>
                                 <option value="JURIDICAS">Jurídica</option>
@@ -1052,7 +1047,7 @@
                 <input type="number" id="precio-referencia-item" min="0" step="0.01" value="0" />
                 <small class="ayuda-formulario">Úsalo si el precio base es $0.</small>
             </label>
-            <label class="campo-formulario" for="codigo-item">Código
+            <label class="campo-formulario" for="codigo-item">Código <span class="requerido">*</span>
                 <input type="text" id="codigo-item" maxlength="40" required />
             </label>
             <label class="campo-formulario" for="descuento-item">Descuento (%)

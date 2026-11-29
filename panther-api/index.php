@@ -43,6 +43,7 @@ require 'ctrl/business/Configuraciones.php';
 require 'model/business/configuracion.php';
 require 'ctrl/business/Servicios.php';
 require 'model/business/servicio.php';
+require 'ctrl/business/ReservasPublicas.php';
 // Preparar manejo de excepciones
 /**
  * *Formatos permitidos enviados por parametro

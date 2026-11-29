@@ -19,7 +19,8 @@ define("RESOURCES_URL", array(
     "repuestos",
     "empleados",
     "configuraciones",
-    "servicios"
+    "servicios",
+    "ReservasPublicas"
 
 ));
 
