@@ -2,7 +2,7 @@
 
 class DatabaseMigrations
 {
-    const MIGRATION_VERSION = '2026112901';
+    const MIGRATION_VERSION = '2026112902';
     const LOCK_NAME = 'panther_schema_migrations';
 
     public static function run(PDO $pdo)
@@ -93,6 +93,29 @@ class DatabaseMigrations
                 PRIMARY KEY (id_especialidad),
                 UNIQUE KEY nombre (nombre)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+        );
+
+        $pdo->exec(
+            "INSERT IGNORE INTO cargos (id_cargo, nombre) VALUES
+                (7, 'Administrador'),
+                (3, 'Electricista Automotriz'),
+                (5, 'Jefe de Taller'),
+                (2, 'Mecánico Especialista'),
+                (1, 'Mecánico General'),
+                (8, 'nada'),
+                (6, 'Recepcionista'),
+                (4, 'Técnico de Diagnóstico')"
+        );
+
+        $pdo->exec(
+            "INSERT IGNORE INTO especialidades (id_especialidad, nombre) VALUES
+                (7, 'Administración'),
+                (5, 'Aire acondicionado'),
+                (6, 'Carrocería y pintura'),
+                (4, 'Diagnóstico general'),
+                (2, 'Electricidad automotriz'),
+                (3, 'Frenos y suspensión'),
+                (1, 'Motor y transmisión')"
         );
 
         $pdo->exec(
