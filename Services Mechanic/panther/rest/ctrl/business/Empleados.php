@@ -415,6 +415,14 @@ class Empleados extends Request
             throw new ExcepcionAPI(CONFLICT, ST409, 'Ya existe un empleado con la cedula indicada.');
         }
 
+        if ($driverCode === 1451) {
+            throw new ExcepcionAPI(
+                CONFLICT,
+                ST409,
+                'No se puede eliminar: el empleado tiene servicios asociados.'
+            );
+        }
+
         if ($driverCode === 3819 || $driverCode === 4025) {
             throw new ExcepcionAPI(CONFLICT, ST409, 'Los datos no cumplen las restricciones de la tabla empleados.');
         }
