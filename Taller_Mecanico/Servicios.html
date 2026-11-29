@@ -10,6 +10,7 @@
     <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/Servicios.css"> 
 </head>
 <body>
 
@@ -36,7 +37,9 @@
             <h2>Todo lo que tu vehículo necesita</h2>
             <p>Contamos con equipamiento de última generación y técnicos certificados para cualquier marca y modelo de vehículo.</p>
 
-            <div class="servicios01">
+             <div class="servicios01" id="listaServicios"> 
+                 <!-- Las tarjetas se cargarán desde Panther -->
+
                 <article>
                     <img src="assets/iconos/1.png" alt="Icono de cambio de aceite" width="60" height="60">
                     <span>Más solicitado</span>
@@ -155,6 +158,67 @@
                     </ul>
                 </div>
 
+                
+<!-- MODAL DE SOLICITUD DE SERVICIO -->
+<div id="modalSolicitud" class="modal-solicitud">
+
+    <div class="contenido-modal">
+
+        <button type="button" id="cerrarModal" class="cerrar-modal">
+            &times;
+        </button>
+
+        <h2>Solicitar servicio</h2>
+
+        <p>Servicio seleccionado:</p>
+        <h3 id="nombreServicioSeleccionado"></h3>
+
+        <form id="formSolicitud">
+
+            <input type="hidden" name="id_servicio" id="id_servicio">
+
+            <label>Nombre *</label>
+            <input type="text" name="name" maxlength="30" required>
+
+            <label>Apellido *</label>
+            <input type="text" name="lastName" maxlength="30" required>
+
+            <label>Teléfono *</label>
+            <input type="tel" name="phone" maxlength="20" required>
+
+            <label>Tipo de documento *</label>
+            <select name="document_type_id" required>
+                <option value="">Seleccione</option>
+                <option value="1">Cédula de ciudadanía</option>
+                <option value="2">Cédula de extranjería</option>
+                <option value="3">NIT</option>
+                <option value="11">Pasaporte</option>
+            </select>
+
+            <label>Número de documento *</label>
+            <input type="text" name="identitydocument" maxlength="20" required>
+
+            <label>Correo electrónico</label>
+            <input type="email" name="email">
+
+            <label>Dirección</label>
+            <input type="text" name="address" maxlength="60">
+
+            <label>Descripción del problema</label>
+            <textarea name="descripcion_cliente" rows="4"></textarea>
+
+            <div id="mensajeSolicitud"></div>
+
+            <button type="submit" id="btnEnviarSolicitud">
+                Enviar solicitud
+            </button>
+
+        </form>
+    </div>
+</div>
+   
+
+
                 <div class="lja-col-links">
                     <h4>Información</h4>
                     <ul>
@@ -202,6 +266,6 @@
             </div>
         </div>
     </footer>
-
+            <script src="js/Servicios.js"></script>  
 </body>
 </html>
