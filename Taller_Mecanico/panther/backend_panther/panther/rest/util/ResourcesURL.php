@@ -17,7 +17,8 @@ define("RESOURCES_URL", array(
     'locations',
     'cargos',
     'especialidades',
-    'tecnicos'
+    'tecnicos',
+    'vehiculos'
 ));
 
 /**

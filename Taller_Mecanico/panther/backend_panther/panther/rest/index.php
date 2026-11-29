@@ -30,6 +30,7 @@ require 'ctrl/business/Locations.php';
 require 'ctrl/business/Cargos.php';
 require 'ctrl/business/Especialidades.php';
 require 'ctrl/business/Tecnicos.php';
+require 'ctrl/business/Vehiculos.php';
 require 'model/business/Person.php';
 require 'querys/business/BusinessQuery.php';
 

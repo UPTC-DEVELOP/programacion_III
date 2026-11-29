@@ -2,7 +2,7 @@
 
 class DatabaseMigrations
 {
-    const MIGRATION_VERSION = '2026112902';
+    const MIGRATION_VERSION = '2026112904';
     const LOCK_NAME = 'panther_schema_migrations';
 
     public static function run(PDO $pdo)
@@ -190,6 +190,25 @@ class DatabaseMigrations
                     ON UPDATE CASCADE ON DELETE SET NULL'
             );
         }
+
+        $pdo->exec(
+            'CREATE TABLE IF NOT EXISTS vehiculos (
+                id INT NOT NULL AUTO_INCREMENT,
+                placa VARCHAR(20) NOT NULL,
+                marca VARCHAR(60) NOT NULL,
+                modelo VARCHAR(60) NOT NULL,
+                anio SMALLINT UNSIGNED NOT NULL,
+                person_id INT(11) NOT NULL,
+                dateDelete DATETIME DEFAULT NULL,
+                PRIMARY KEY (id),
+                UNIQUE KEY placa (placa),
+                KEY person_id (person_id),
+                CONSTRAINT fk_vehiculo_person
+                    FOREIGN KEY (person_id) REFERENCES person (id)
+                    ON UPDATE CASCADE ON DELETE RESTRICT
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
+        );
+        self::addColumn($pdo, 'vehiculos', 'dateDelete', 'DATETIME NULL DEFAULT NULL');
     }
 
     private static function tableExists(PDO $pdo, $table)

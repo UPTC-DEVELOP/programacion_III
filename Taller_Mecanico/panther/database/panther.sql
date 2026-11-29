@@ -163,6 +163,21 @@ ALTER TABLE `person`
   FOREIGN KEY (`document_type_id`) REFERENCES `documenttype` (`id`)
   ON UPDATE CASCADE;
 
+CREATE TABLE `vehiculos` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `placa` varchar(20) NOT NULL,
+  `marca` varchar(60) NOT NULL,
+  `modelo` varchar(60) NOT NULL,
+  `anio` smallint(5) unsigned NOT NULL,
+  `person_id` int(11) NOT NULL,
+  `dateDelete` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `placa` (`placa`),
+  KEY `person_id` (`person_id`),
+  CONSTRAINT `fk_vehiculo_person` FOREIGN KEY (`person_id`) REFERENCES `person` (`id`)
+    ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 COMMIT;
 
 INSERT INTO person(name, lastName, phone, document_type_id, identitydocument)
