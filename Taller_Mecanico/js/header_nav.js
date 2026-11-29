@@ -43,7 +43,7 @@ document.addEventListener("DOMContentLoaded", () => {
               <i class="bi bi-person-badge-fill text-primary"></i>
               <span>Técnicos</span>
             </a>
-            <a href="facturacion.html" class="nav-item-link" id="nav-facturacion">
+            <a href="factura.html" class="nav-item-link" id="nav-facturacion">
               <i class="bi bi-receipt-cutoff text-success"></i>
               <span>Facturación</span>
             </a>

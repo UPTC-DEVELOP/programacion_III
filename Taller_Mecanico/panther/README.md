@@ -25,3 +25,15 @@ El panel `../tecnicos.html` usa la API autenticada para consultar y guardar téc
 - `GET /cargos/` y `GET /especialidades/` cargan las opciones disponibles en los selectores.
 
 La cédula, nombres, apellidos, cargo y fecha de ingreso son obligatorios; teléfono y especialidad son opcionales.
+
+## Vehículos
+
+La tabla `vehiculos` guarda placa, marca, modelo, año y el propietario vinculado a `person`.
+En instalaciones existentes se crea automáticamente con la migración de Panther.
+El recurso requiere autenticación y permite consultar, registrar, actualizar y eliminar:
+
+- `GET /vehiculos/` y `GET /vehiculos/{id}` consultan vehículos.
+- `POST /vehiculos/` crea y `PUT /vehiculos/{id}` actualiza.
+- `DELETE /vehiculos/{id}` marca `dateDelete` para eliminarlo suavemente.
+
+El cuerpo de creación y actualización usa `placa`, `marca`, `modelo`, `anio` y `person_id`.
