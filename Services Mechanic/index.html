@@ -848,6 +848,7 @@
             <a href="#dashboard" class="activo"> Inicio </a>
             <a href="#clientes"> Clientes </a>
             <a href="#vehiculos"> Vehículos </a>
+            <a href="#servicios-sistema"> Servicios </a>
             <a href="#empleados"> Empleados </a>
             <a href="#repuestos"> Repuestos </a>
             <a href="#facturacion"> Facturación </a>
@@ -1263,6 +1264,151 @@
                 <button
                   type="button"
                   id="confirmar-eliminar-vehiculo"
+                  class="btn-confirmar-eliminar-vehiculo"
+                >
+                  Sí, eliminar
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Servicios -->
+          <section id="servicios-sistema" class="vehiculos-sistema" hidden>
+            <div class="encabezado-vehiculos">
+              <div>
+                <h2>Servicios registrados</h2>
+                <p id="cantidad-servicios">0 servicios</p>
+              </div>
+
+              <button type="button" id="btn-nuevo-servicio" class="btn-nuevo-servicio">
+                + Registrar servicio
+              </button>
+            </div>
+
+            <div class="busqueda-vehiculos">
+              <input
+                type="search"
+                id="buscar-servicio"
+                maxlength="80"
+                placeholder="Buscar por nombre del cliente o placa del auto..."
+              />
+            </div>
+
+            <div class="tabla-vehiculos">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Cliente</th>
+                    <th>Placa</th>
+                    <th>Auto</th>
+                    <th>Estado</th>
+                    <th>Empleado</th>
+                    <th>Registro</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="lista-servicios"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Modal registrar / editar servicio -->
+          <div id="modal-servicio" class="modal-vehiculo" hidden>
+            <div class="contenido-modal-vehiculo">
+              <div class="cabecera-modal-vehiculo">
+                <div>
+                  <h2 id="titulo-modal-servicio">Registrar servicio</h2>
+                  <p id="descripcion-modal-servicio">
+                    Selecciona el cliente y uno de sus autos.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  id="cerrar-modal-servicio"
+                  class="cerrar-modal-vehiculo"
+                  aria-label="Cerrar formulario"
+                >
+                  ×
+                </button>
+              </div>
+
+              <form id="formulario-servicio" novalidate>
+                <div class="grupo-formulario-vehiculo">
+                  <label for="id-servicio">ID Servicio</label>
+                  <input type="text" id="id-servicio" readonly />
+                </div>
+
+                <div class="grupo-formulario-vehiculo">
+                  <label for="cliente-servicio">Cliente</label>
+                  <select id="cliente-servicio" required>
+                    <option value="">Seleccione un cliente</option>
+                  </select>
+                </div>
+
+                <div class="grupo-formulario-vehiculo">
+                  <label for="auto-servicio">Auto del cliente</label>
+                  <select id="auto-servicio" required disabled>
+                    <option value="">Primero seleccione un cliente</option>
+                  </select>
+                </div>
+
+                <div class="botones-formulario-vehiculo">
+                  <button
+                    type="button"
+                    id="btn-cancelar-servicio"
+                    class="btn-cancelar-vehiculo"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    id="guardar-servicio"
+                    class="btn-guardar-vehiculo"
+                  >
+                    Guardar servicio
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Modal eliminar servicio -->
+          <div id="modal-eliminar-servicio" class="modal-vehiculo" hidden>
+            <div class="contenido-modal-vehiculo">
+              <h2>¿Eliminar servicio?</h2>
+
+              <p class="texto-eliminar-vehiculo">
+                Esta acción no se puede deshacer.
+              </p>
+
+              <div class="datos-vehiculo-eliminar">
+                <p>
+                  <strong>ID:</strong>
+                  <span id="eliminar-id-servicio"></span>
+                </p>
+                <p>
+                  <strong>Cliente:</strong>
+                  <span id="eliminar-cliente-servicio"></span>
+                </p>
+                <p>
+                  <strong>Auto:</strong>
+                  <span id="eliminar-auto-servicio"></span>
+                </p>
+              </div>
+
+              <div class="botones-formulario-vehiculo">
+                <button
+                  type="button"
+                  id="cancelar-eliminar-servicio"
+                  class="btn-cancelar-vehiculo"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  id="confirmar-eliminar-servicio"
                   class="btn-confirmar-eliminar-vehiculo"
                 >
                   Sí, eliminar
@@ -2212,5 +2358,6 @@
     <script src="js/facturacion.js?v=panther-facturacion-4"></script>
     <script src="js/empleados.js?v=panther-empleados-1"></script>
         <script src="js/vehiculos.js?v=panther-vehiculos-1"></script>
+        
   </body>
 </html>
