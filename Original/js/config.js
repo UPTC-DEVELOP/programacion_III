@@ -4,8 +4,8 @@ const CONFIG = {
   //  - en local (XAMPP):   .../panther/frontend/  ->  ../backend_panther/panther/rest/
   //  - en el hosting:      frontend en la raíz y carpeta backend_panther al lado -> backend_panther/panther/rest/
   // En producción también puede ser absoluta, ej: "https://tallermax.infinityfreeapp.com/backend_panther/panther/rest/"
-  API_URL: 'https://emk.alwaysdata.net/',
-
+  API_URL: 'https://emk.alwaysdata.net/', 
+  // URL VISTA DE TALLER MAX EN EL SERVIDOR : https://emk.alwaysdata.net/app
   // Cómo se habla con Clarisa:
   //  'proxy'   -> el navegador llama a Panther (clarisa/login y clarisa/factura) y Panther llama a Clarisa por cURL.
   //               Valida la clave en el servidor y evita problemas de CORS. Es lo recomendado.
