@@ -18,6 +18,7 @@ require_once __DIR__ . '/ctrl/core/segurity/Roles.php';
 
 require_once __DIR__ . '/ctrl/business/Productos.php';
 require_once __DIR__ . '/ctrl/business/Servicios.php';
+require_once __DIR__ . '/ctrl/business/Vehiculos.php';
 
 require_once __DIR__ . '/ctrl/business/Locations.php';
 
