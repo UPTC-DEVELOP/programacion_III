@@ -2,7 +2,7 @@
 
 class DatabaseMigrations
 {
-    const MIGRATION_VERSION = '2026112701';
+    const MIGRATION_VERSION = '2026112901';
     const LOCK_NAME = 'panther_schema_migrations';
 
     public static function run(PDO $pdo)
@@ -110,6 +110,8 @@ class DatabaseMigrations
                 UNIQUE KEY cedula (cedula)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
         );
+
+        self::addColumn($pdo, 'tecnicos', 'estado', "ENUM('Activo', 'Inactivo') NOT NULL DEFAULT 'Activo'");
 
         if (!self::foreignKeyExists($pdo, 'tecnicos', 'id_cargo', 'cargos', 'id_cargo')) {
             $pdo->exec(
