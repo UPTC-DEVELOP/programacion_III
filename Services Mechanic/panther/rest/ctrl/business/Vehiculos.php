@@ -405,7 +405,9 @@ class Vehiculos extends Request
         if ($driverCode === 1062) {
             throw new ExcepcionAPI(CONFLICT, ST409, 'Ya existe un vehiculo con la placa indicada.');
         }
-
+        if ($driverCode === 1451) {
+            throw new ExcepcionAPI(CONFLICT, ST409, 'No se puede eliminar: el auto tiene servicios asociados.');
+        }
         if ($driverCode === 1452) {
             throw new ExcepcionAPI(NOT_FOUND, ST404, 'El propietario indicado no existe.');
         }

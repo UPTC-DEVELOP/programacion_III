@@ -14,7 +14,8 @@ define("RESOURCES_URL", array(
     'spareparts',
     'facturacion',
     'empleados',
-    'vehicles'
+    'vehicles',
+     'services'
 ));
 
 /**
@@ -23,7 +24,8 @@ define("RESOURCES_URL", array(
 define("RESOURCE_CONTROLLERS", array(
     'spareparts' => 'Repuestos',
     'empleados' => 'Empleados',
-    'vehicles' => 'Vehiculos'
+    'vehicles' => 'Vehiculos',
+    'services' => 'Servicios'
 ));
 
 
