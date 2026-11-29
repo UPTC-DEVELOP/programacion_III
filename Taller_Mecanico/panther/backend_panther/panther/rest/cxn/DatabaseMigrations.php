@@ -2,7 +2,7 @@
 
 class DatabaseMigrations
 {
-    const MIGRATION_VERSION = '2026112801';
+    const MIGRATION_VERSION = '2026112701';
     const LOCK_NAME = 'panther_schema_migrations';
 
     public static function run(PDO $pdo)

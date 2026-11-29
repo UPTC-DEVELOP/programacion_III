@@ -1,830 +1,458 @@
+
 /* =========================================================
    LJA TALLER - CRUD PRODUCTOS
+   Conexión con Panther API y MySQL
    ========================================================= */
 
-
-/* 
-   CONFIGURACIÓN
-    */
-
-const STORAGE_KEY = "lja_productos";
-
-
-/* =========================================================
-   PRODUCTOS INICIALES
-   ========================================================= */
-
-const productosIniciales = [
-
-    {
-        id: 1,
-        nombre: "Aceite de motor 20W50",
-        categoria: "Lubricantes",
-        imagen: "aceite-motor.jpg",
-        descripcion: "Aceite para motor de motocicleta, ideal para mantenimiento periódico.",
-        badge: "Lubricantes"
-    },
-
-    {
-        id: 2,
-        nombre: "Kit de arrastre para moto",
-        categoria: "Motor",
-        imagen: "kit-arrastre.jpg",
-        descripcion: "Cadena, piñón y corona para motocicleta.",
-        badge: "Más buscado"
-    },
-
-    {
-        id: 3,
-        nombre: "Pastillas de freno",
-        categoria: "Frenos",
-        imagen: "pastillas-freno.jpg",
-        descripcion: "Juego de pastillas para freno delantero.",
-        badge: "Frenos"
-    },
-
-    {
-        id: 4,
-        nombre: "Filtro de aire y aceite",
-        categoria: "Filtros",
-        imagen: "filtro-aire-aceite.jpg",
-        descripcion: "Filtros para motocicleta y automóvil.",
-        badge: "Filtros"
-    },
-
-    {
-        id: 5,
-        nombre: "Bujía NGK Iridium",
-        categoria: "Motor",
-        imagen: "bujia-ngk.jpg",
-        descripcion: "Bujía de alto rendimiento para motor.",
-        badge: "Motor"
-    },
-
-    {
-        id: 6,
-        nombre: "Batería de moto 12V",
-        categoria: "Electricidad",
-        imagen: "bateria-moto.jpg",
-        descripcion: "Batería sellada para motocicleta.",
-        badge: "Electricidad"
-    },
-
-    {
-        id: 7,
-        nombre: "Llantas doble propósito",
-        categoria: "Accesorios",
-        imagen: "llantas.jpg",
-        descripcion: "Llantas para diferentes terrenos y condiciones.",
-        badge: "Llantas"
-    },
-
-    {
-        id: 8,
-        nombre: "Casco y guantes",
-        categoria: "Accesorios",
-        imagen: "casco-guantes.jpg",
-        descripcion: "Equipo de protección para motociclistas.",
-        badge: "Accesorios"
-    },
-
-    {
-        id: 9,
-        nombre: "Refrigerante y líquido de frenos",
-        categoria: "Lubricantes",
-        imagen: "refrigerante-frenos.jpg",
-        descripcion: "Refrigerante y líquido de frenos DOT 4.",
-        badge: "Mantenimiento"
-    },
-
-    {
-        id: 10,
-        nombre: "Amortiguadores traseros",
-        categoria: "Suspensión",
-        imagen: "amortiguadores.jpg",
-        descripcion: "Par de amortiguadores para motocicleta.",
-        badge: "Suspensión"
-    },
-
-    {
-        id: 11,
-        nombre: "Disco de freno ventilado",
-        categoria: "Frenos",
-        imagen: "disco-freno.jpg",
-        descripcion: "Disco de freno para motocicleta.",
-        badge: "Frenos"
-    },
-
-    {
-        id: 12,
-        nombre: "Kit de herramientas",
-        categoria: "Accesorios",
-        imagen: "kit-herramientas.jpg",
-        descripcion: "Herramientas, grasa y productos de mantenimiento.",
-        badge: "Taller"
-    }
-
-];
-
-
-/* =========================================================
-   VARIABLES
-   ========================================================= */
+const API_URL = "http://localhost/programacion_III/Taller_Mecanico/panther/backend_panther/panther/rest/productos";
 
 let productos = [];
-
 let editandoId = null;
 
-
-/* =========================================================
-   ELEMENTOS DEL DOM
-   ========================================================= */
-
+// Elementos del formulario
 const formulario = document.getElementById("producto-form");
-
 const productoId = document.getElementById("producto-id");
-
 const nombre = document.getElementById("nombre");
-
 const categoria = document.getElementById("categoria");
-
 const imagen = document.getElementById("imagen");
-
 const descripcion = document.getElementById("descripcion");
+const precio = document.getElementById("precio");
+const cantidad = document.getElementById("cantidad");
 
-const badge = document.getElementById("badge");
-
+// Elementos de la tabla y resumen
 const tablaProductos = document.getElementById("productos-body");
-
 const contador = document.getElementById("contador-productos");
-
+const contadorCategorias = document.getElementById("contador-categorias");
+const resumenTotal = document.getElementById("resumen-total");
 const buscar = document.getElementById("buscar-producto");
-
 const filtroCategoria = document.getElementById("filtro-categoria");
-
 const estadoVacio = document.getElementById("estado-vacio");
-
 const btnSubmit = document.getElementById("btn-submit");
-
 const btnCancelar = document.getElementById("btn-cancelar");
-
 const formTitle = document.getElementById("form-title");
 
+// Inicializar cuando el HTML esté cargado
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", iniciarProductos);
+} else {
+    iniciarProductos();
+}  
 
-/* =========================================================
-   INICIO
-   ========================================================= */
+function obtenerToken() {
+    return sessionStorage.getItem("pantherApiToken") ||
+           sessionStorage.getItem("keyAPI") ||
+           localStorage.getItem("pantherApiToken") ||
+           localStorage.getItem("keyAPI") ||
+           "750e8b43e5ed564462c90ef0d382db26";
+}  
 
-document.addEventListener("DOMContentLoaded", () => {
+// Realizar peticiones a Panther
+async function solicitarAPI(metodo = "GET", datos = null, id = "") {
 
-    cargarProductos();
+    const token = obtenerToken();
 
-    renderizarProductos();
-
-    activarIconos();
-
-});
-
-
-/* =========================================================
-   CARGAR PRODUCTOS
-   ========================================================= */
-
-function cargarProductos() {
-
-    const productosGuardados =
-        localStorage.getItem(STORAGE_KEY);
-
-
-    /*
-       Si ya existen productos guardados,
-       los utilizamos.
-    */
-
-    if (productosGuardados) {
-
-        try {
-0
-            productos = JSON.parse(productosGuardados);
-
-        } catch (error) {
-
-            console.error(
-                "Error al cargar productos:",
-                error
-            );
-
-            productos = [...productosIniciales];
-
-            guardarProductos();
-        }
-
-    } else {
-
-        /*
-           Primera vez que se abre el CRUD.
-           Cargamos los productos iniciales.
-        */
-
-        productos = [...productosIniciales];
-
-        guardarProductos();
+    if (!token) {
+        throw new Error("No hay token de autenticación. Inicia sesión nuevamente.");
     }
 
-}
+    const opciones = {
+        method: metodo,
+        headers: {
+            "Authorization": "Bearer " + token,
+            "Content-Type": "application/json"
+        }
+    };
 
+    if (datos !== null) {
+        opciones.body = JSON.stringify(datos);
+    }
 
-/* =========================================================
-   GUARDAR EN LOCAL STORAGE
-   ========================================================= */
-
-function guardarProductos() {
-
-    localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(productos)
+    const respuesta = await fetch(
+        API_URL + (id ? "/" + id : ""),
+        opciones
     );
 
-}
+    const texto = await respuesta.text();
 
+    let resultado;
 
-/* =========================================================
-   MOSTRAR PRODUCTOS
-   ========================================================= */
-
-function renderizarProductos() {
-
-    const textoBusqueda =
-        buscar.value
-            .toLowerCase()
-            .trim();
-
-
-    const categoriaSeleccionada =
-        filtroCategoria.value;
-
-
-    const productosFiltrados =
-        productos.filter(producto => {
-
-            const coincideBusqueda =
-
-                producto.nombre
-                    .toLowerCase()
-                    .includes(textoBusqueda)
-
-                ||
-
-                producto.descripcion
-                    .toLowerCase()
-                    .includes(textoBusqueda);
-
-
-            const coincideCategoria =
-
-                categoriaSeleccionada === "Todas"
-
-                ||
-
-                producto.categoria ===
-                categoriaSeleccionada;
-
-
-            return (
-                coincideBusqueda &&
-                coincideCategoria
-            );
-
-        });
-
-
-    tablaProductos.innerHTML = "";
-
-
-    /* Contador */
-
-    contador.textContent =
-        productos.length;
-
-
-    /* Si no hay productos */
-
-    if (productosFiltrados.length === 0) {
-
-        estadoVacio.style.display = "block";
-
-        return;
-
+    try {
+        resultado = texto ? JSON.parse(texto) : {};
+    } catch (error) {
+        throw new Error("Panther devolvió una respuesta que no es JSON.");
     }
 
+    const estadosValidos = ["OK", "CREATE", "UPDATE", "DELETE"];
 
-    estadoVacio.style.display = "none";
+    if (!respuesta.ok || !estadosValidos.includes(resultado.state)) {
+        const mensaje = typeof resultado.data === "string"
+            ? resultado.data
+            : resultado.data?.mensaje ||
+              resultado.message ||
+              "Error al comunicarse con Panther.";
 
+        throw new Error(mensaje);
+    }
 
-    /* Crear filas */
-
-    productosFiltrados.forEach(producto => {
-
-        const fila =
-            document.createElement("tr");
-
-
-        fila.innerHTML = `
-
-            <td>
-
-                <div class="producto-info">
-
-                    <img
-                        class="producto-imagen"
-                        src="assets/imagenes/${producto.imagen}"
-                        alt="${producto.nombre}"
-                        onerror="this.src='assets/iconos/LOGO.png'"
-                    >
-
-                    <div>
-
-                        <div class="producto-nombre">
-                            ${producto.nombre}
-                        </div>
-
-                        <span class="producto-id">
-                            ID: ${producto.id}
-                        </span>
-
-                    </div>
-
-                </div>
-
-            </td>
-
-
-            <td>
-
-                <span class="producto-categoria">
-                    ${producto.categoria}
-                </span>
-
-            </td>
-
-
-            <td>
-                ${producto.descripcion}
-            </td>
-
-
-            <td>
-
-                <span class="producto-badge">
-                    ${producto.badge || "Sin etiqueta"}
-                </span>
-
-            </td>
-
-
-            <td>
-
-                <div class="acciones">
-
-    <button
-        type="button"
-        class="btn-editar"
-        onclick="editarProducto(${producto.id})"
-    >
-        <i data-lucide="pencil"></i>
-        Editar
-    </button>
-
-    <button
-        type="button"
-        class="btn-eliminar"
-        onclick="eliminarProducto(${producto.id})"
-    >
-        <i data-lucide="trash-2"></i>
-        Eliminar
-    </button>
-
-</div> 
-
-            </td>
-
-        `;
-
-
-        tablaProductos.appendChild(fila);
-
-    });
-
-
-    activarIconos();
-
+    return resultado.data;
 }
 
+// Inicializar módulo
+async function iniciarProductos() {
 
-/* =========================================================
-   CREAR / ACTUALIZAR
-   ========================================================= */
+    if (!formulario || !tablaProductos) {
+        console.error("No se encontraron los elementos del CRUD.");
+        return;
+    }
 
-formulario.addEventListener(
-    "submit",
-    function(event) {
+    if (btnCancelar) {
+        btnCancelar.addEventListener("click", limpiarFormulario);
+    }
 
-        event.preventDefault();
+    if (buscar) {
+        buscar.addEventListener("input", renderizarProductos);
+    }
 
+    if (filtroCategoria) {
+        filtroCategoria.addEventListener("change", renderizarProductos);
+    }
 
-        const nombreProducto =
-            nombre.value.trim();
+    formulario.addEventListener("submit", guardarDesdeFormulario);
 
+    await cargarProductos();
+    activarIconos();
+}
 
-        const categoriaProducto =
-            categoria.value;
+// GET: consultar productos desde MySQL
+async function cargarProductos() {
 
+    try {
+        const datos = await solicitarAPI("GET");
 
-        const imagenProducto =
-            imagen.value.trim();
-
-
-        const descripcionProducto =
-            descripcion.value.trim();
-
-
-        const badgeProducto =
-            badge.value.trim();
-
-
-        /* Validación */
-
-        if (
-            !nombreProducto ||
-            !categoriaProducto ||
-            !imagenProducto ||
-            !descripcionProducto
-        ) {
-
-            alert(
-                "Por favor completa todos los campos obligatorios."
-            );
-
-            return;
-
-        }
-
-
-        /* =================================================
-           ACTUALIZAR
-        ================================================= */
-
-        if (editandoId !== null) {
-
-            const indice =
-                productos.findIndex(
-                    producto =>
-                        producto.id === editandoId
-                );
-
-
-            if (indice !== -1) {
-
-                productos[indice] = {
-
-                    ...productos[indice],
-
-                    nombre:
-                        nombreProducto,
-
-                    categoria:
-                        categoriaProducto,
-
-                    imagen:
-                        imagenProducto,
-
-                    descripcion:
-                        descripcionProducto,
-
-                    badge:
-                        badgeProducto
-
-                };
-
-            }
-
-
-            alert(
-                "Producto actualizado correctamente."
-            );
-
-        }
-
-
-        /* =================================================
-           CREAR
-        ================================================= */
-
-        else {
-
-            const nuevoProducto = {
-
-                id: generarId(),
-
-                nombre:
-                    nombreProducto,
-
-                categoria:
-                    categoriaProducto,
-
-                imagen:
-                    imagenProducto,
-
-                descripcion:
-                    descripcionProducto,
-
-                badge:
-                    badgeProducto
-
-            };
-
-
-            productos.push(nuevoProducto);
-
-
-            alert(
-                "Producto registrado correctamente."
-            );
-
-        }
-
-
-        guardarProductos();
+        productos = Array.isArray(datos) ? datos : [];
 
         renderizarProductos();
 
-        limpiarFormulario();
+        console.log("Productos cargados desde Panther:", productos);
 
+    } catch (error) {
+        console.error("Error al cargar productos:", error);
+        alert("No fue posible cargar los productos: " + error.message);
     }
-);
-
-
-/* =========================================================
-   GENERAR ID
-   ========================================================= */
-
-function generarId() {
-
-    if (productos.length === 0) {
-
-        return 1;
-
-    }
-
-
-    const ids =
-        productos.map(
-            producto => producto.id
-        );
-
-
-    return Math.max(...ids) + 1;
-
 }
 
+// Mostrar productos
+function renderizarProductos() {
 
-/* =========================================================
-   EDITAR PRODUCTO
-   ========================================================= */
+    const texto = buscar ? buscar.value.toLowerCase().trim() : "";
+    const categoriaSeleccionada = filtroCategoria
+        ? filtroCategoria.value
+        : "Todas";
 
-function editarProducto(id) {
+    const filtrados = productos.filter(producto => {
 
-    const producto =
-        productos.find(
-            producto => producto.id === id
-        );
+        const coincideTexto =
+            (producto.nombre || "").toLowerCase().includes(texto) ||
+            (producto.descripcion || "").toLowerCase().includes(texto);
 
+        const coincideCategoria =
+            categoriaSeleccionada === "Todas" ||
+            producto.categoria === categoriaSeleccionada;
 
-    if (!producto) {
+        return coincideTexto && coincideCategoria;
+    });
 
-        return;
+    tablaProductos.innerHTML = "";
 
+    if (contador) contador.textContent = productos.length;
+    if (resumenTotal) resumenTotal.textContent = productos.length;
+
+    if (contadorCategorias) {
+        contadorCategorias.textContent =
+            new Set(productos.map(p => p.categoria)).size;
     }
 
+    if (estadoVacio) {
+        estadoVacio.hidden = filtrados.length > 0;
+    }
 
-    editandoId = id;
+    const tablaContenedor = document.getElementById("tabla-contenedor");
 
+    if (tablaContenedor) {
+        tablaContenedor.hidden = filtrados.length === 0;
+    }
 
-    productoId.value =
-        producto.id;
+    filtrados.forEach(producto => {
 
+        const fila = document.createElement("tr");
 
-    nombre.value =
-        producto.nombre;
+        const rutaImagen = obtenerRutaMostrar(producto.imagen);
 
+        fila.innerHTML = `
+            <td>
+                <div class="producto-info">
+                    <img class="producto-imagen"
+                         src="${escapeHTML(rutaImagen)}"
+                         alt="${escapeHTML(producto.nombre)}"
+                         onerror="this.onerror=null;this.src='assets/iconos/LOGO.png'">
+                    <div>
+                        <div class="producto-nombre">
+                            ${escapeHTML(producto.nombre)}
+                        </div>
+                        <span class="producto-id">
+                            ID: ${Number(producto.id)}
+                        </span>
+                    </div>
+                </div>
+            </td>
 
-    categoria.value =
-        producto.categoria;
+            <td>
+                <span class="producto-categoria">
+                    ${escapeHTML(producto.categoria)}
+                </span>
+            </td>
 
+            <td>${escapeHTML(producto.descripcion || "")}</td>
 
-    imagen.value =
-        producto.imagen;
+            <td>$${Number(producto.precio).toLocaleString("es-CO")}</td>
 
+            <td>${Number(producto.cantidad)}</td>
 
-    descripcion.value =
-        producto.descripcion;
+            <td>
+                <div class="acciones">
+                    <button type="button" class="btn-editar"
+                            data-action="edit" data-id="${Number(producto.id)}">
+                        <i data-lucide="pencil"></i> Editar
+                    </button>
 
+                    <button type="button" class="btn-eliminar"
+                            data-action="delete" data-id="${Number(producto.id)}">
+                        <i data-lucide="trash-2"></i> Eliminar
+                    </button>
+                </div>
+            </td>
+        `;
 
-    badge.value =
-        producto.badge || "";
+        tablaProductos.appendChild(fila);
+    });
 
+    tablaProductos.querySelectorAll("button[data-action]").forEach(boton => {
 
-    /* Cambiar título */
+        boton.addEventListener("click", () => {
 
-    formTitle.textContent =
-        "Editar producto";
+            const id = Number(boton.dataset.id);
 
+            if (boton.dataset.action === "edit") {
+                editarProducto(id);
+            }
 
-    /* Cambiar botón */
+            if (boton.dataset.action === "delete") {
+                eliminarProducto(id);
+            }
+        });
+    });
 
-    btnSubmit.innerHTML = `
+    activarIconos();
+}
 
-        <i data-lucide="save"></i>
+// Proteger texto mostrado en HTML
+function escapeHTML(valor) {
 
-        Actualizar producto
+    return String(valor ?? "").replace(/[&<>"']/g, caracter => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[caracter]);
+}
 
-    `;
+// Preparar ruta de imagen para mostrar
+function obtenerRutaMostrar(valor) {
 
+    if (!valor) return "assets/iconos/LOGO.png";
 
-    /* Mostrar cancelar */
+    return valor.startsWith("assets/")
+        ? valor
+        : "assets/imagenes/" + valor;
+}
 
-    btnCancelar.style.display =
-        "inline-flex";
+// Normalizar ruta de imagen para guardar
+function obtenerRutaImagen(valor) {
 
+    const ruta = valor.trim();
+
+    if (!ruta) return null;
+
+    if (ruta.startsWith("assets/")) {
+        return ruta;
+    }
+
+    return "assets/imagenes/" + ruta;
+}
+
+// POST y PUT: guardar desde formulario
+async function guardarDesdeFormulario(event) {
+
+    event.preventDefault();
+
+    const datosProducto = {
+        nombre: nombre.value.trim(),
+        categoria: categoria.value,
+        imagen: obtenerRutaImagen(imagen.value),
+        descripcion: descripcion.value.trim(),
+        precio: Number(precio.value),
+        cantidad: Number(cantidad.value)
+    };
+
+    if (
+        !datosProducto.nombre ||
+        !datosProducto.categoria ||
+        !datosProducto.descripcion ||
+        !Number.isFinite(datosProducto.precio) ||
+        datosProducto.precio < 0 ||
+        !Number.isInteger(datosProducto.cantidad) ||
+        datosProducto.cantidad < 0
+    ) {
+        alert("Verifica los datos del producto.");
+        return;
+    }
+
+    try {
+
+        btnSubmit.disabled = true;
+
+        if (editandoId !== null) {
+
+            await solicitarAPI("PUT", datosProducto, editandoId);
+
+            alert("Producto actualizado correctamente.");
+
+        } else {
+
+            await solicitarAPI("POST", datosProducto);
+
+            alert("Producto registrado correctamente.");
+        }
+
+        await cargarProductos();
+        limpiarFormulario();
+
+    } catch (error) {
+
+        console.error("Error al guardar:", error);
+        alert("No se pudo guardar el producto: " + error.message);
+
+    } finally {
+
+        btnSubmit.disabled = false;
+    }
+}
+
+// Cargar datos del producto para editar
+function editarProducto(id) {
+
+    const producto = productos.find(
+        item => Number(item.id) === Number(id)
+    );
+
+    if (!producto) return;
+
+    editandoId = Number(id);
+
+    productoId.value = producto.id;
+    nombre.value = producto.nombre;
+    categoria.value = producto.categoria;
+    descripcion.value = producto.descripcion || "";
+    precio.value = producto.precio;
+    cantidad.value = producto.cantidad;
+
+    const prefijo = "assets/imagenes/";
+
+    imagen.value = (producto.imagen || "").startsWith(prefijo)
+        ? producto.imagen.substring(prefijo.length)
+        : producto.imagen || "";
+
+    if (formTitle) {
+        formTitle.textContent = "Editar producto";
+    }
+
+    btnSubmit.innerHTML =
+        '<i data-lucide="save"></i> Actualizar producto';
+
+    if (btnCancelar) btnCancelar.hidden = false;
 
     activarIconos();
 
+    const panel = document.querySelector(".form-panel");
 
-    /* Llevar al formulario */
-
-    document
-        .querySelector(".producto-form-card")
-        .scrollIntoView({
+    if (panel) {
+        panel.scrollIntoView({
             behavior: "smooth",
             block: "start"
         });
-
+    }
 }
 
+// DELETE: eliminar producto de MySQL
+async function eliminarProducto(id) {
 
-/* =========================================================
-   ELIMINAR PRODUCTO
-   ========================================================= */
-
-function eliminarProducto(id) {
-
-    const producto =
-        productos.find(
-            producto => producto.id === id
-        );
-
-
-    if (!producto) {
-
-        return;
-
-    }
-
-
-    const confirmar =
-        confirm(
-            `¿Deseas eliminar el producto "${producto.nombre}"?`
-        );
-
-
-    if (!confirmar) {
-
-        return;
-
-    }
-
-
-    productos =
-        productos.filter(
-            producto => producto.id !== id
-        );
-
-
-    guardarProductos();
-
-    renderizarProductos();
-
-
-    /*
-       Si estábamos editando este producto,
-       limpiamos el formulario.
-    */
-
-    if (editandoId === id) {
-
-        limpiarFormulario();
-
-    }
-
-
-    alert(
-        "Producto eliminado correctamente."
+    const producto = productos.find(
+        item => Number(item.id) === Number(id)
     );
 
+    if (!producto) return;
+
+    const confirmar = confirm(
+        `¿Deseas eliminar el producto "${producto.nombre}"?`
+    );
+
+    if (!confirmar) return;
+
+    try {
+
+        await solicitarAPI("DELETE", null, id);
+
+        alert("Producto eliminado correctamente.");
+
+        if (editandoId === Number(id)) {
+            limpiarFormulario();
+        }
+
+        await cargarProductos();
+
+    } catch (error) {
+
+        console.error("Error al eliminar:", error);
+        alert("No se pudo eliminar el producto: " + error.message);
+    }
 }
 
-
-/* =========================================================
-   CANCELAR EDICIÓN
-   ========================================================= */
-
-btnCancelar.addEventListener(
-    "click",
-    () => {
-
-        limpiarFormulario();
-
-    }
-);
-
-
-/* =========================================================
-   LIMPIAR FORMULARIO
-   ========================================================= */
-
+// Limpiar formulario
 function limpiarFormulario() {
 
     formulario.reset();
 
-
     productoId.value = "";
-
-
     editandoId = null;
 
+    if (formTitle) {
+        formTitle.textContent = "Registrar producto";
+    }
 
-    formTitle.textContent =
-        "Registrar producto";
+    btnSubmit.innerHTML =
+        '<i data-lucide="plus"></i> Registrar producto';
 
-
-    btnSubmit.innerHTML = `
-
-        <i data-lucide="plus"></i>
-
-        Registrar producto
-
-    `;
-
-
-    btnCancelar.style.display =
-        "none";
-
+    if (btnCancelar) btnCancelar.hidden = true;
 
     activarIconos();
-
 }
 
-
-/* =========================================================
-   BUSCADOR
-   ========================================================= */
-
-buscar.addEventListener(
-    "input",
-    () => {
-
-        renderizarProductos();
-
-    }
-);
-
-
-/* =========================================================
-   FILTRO
-   ========================================================= */
-
-filtroCategoria.addEventListener(
-    "change",
-    () => {
-
-        renderizarProductos();
-
-    }
-);
-
-
-/* =========================================================
-   LUCIDE
-   ========================================================= */
-
+// Activar iconos
 function activarIconos() {
 
-    if (
-        typeof lucide !== "undefined"
-    ) {
-
+    if (typeof lucide !== "undefined") {
         lucide.createIcons();
-
     }
+}
 
-}   

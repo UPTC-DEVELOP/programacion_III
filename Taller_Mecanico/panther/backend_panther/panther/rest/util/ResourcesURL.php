@@ -7,16 +7,13 @@
 /**
  * Recursos existentes para servicios restFul
  */
+
 define("RESOURCES_URL", array(
     'users',
     'useraction',
     'roles',
     'documenttypes',
-    'persons',
-    'locations',
-    'tecnicos',
-    'cargos',
-    'especialidades'
+    'persons'
 ));
 
 /**
