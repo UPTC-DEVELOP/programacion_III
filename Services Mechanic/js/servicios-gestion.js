@@ -188,6 +188,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ? `${s.nombreEmpleado} (ID ${s.idEmpleado})`
             : "Sin empleado asignado.";
         formAsignarEmpleado.hidden = tieneEmpleado || !activo;
+        btnAsignarEmpleado.disabled = tieneEmpleado || !activo;
 
         // 2. Repuestos
         listaRepuestos.innerHTML = "";
