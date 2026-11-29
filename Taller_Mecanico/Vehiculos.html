@@ -7,7 +7,6 @@
     <link rel="stylesheet" href="assets/libs/bootstrap-icons/bootstrap-icons.css">
     <link href="assets/libs/bootstrap/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="css/main.css?v=responsive-20261129">
-    <!-- Opcional: puedes crear un vehiculo.css o seguir usando cliente.css si comparten los mismos estilos exactos -->
     <link rel="stylesheet" href="css/cliente.css?v=responsive-20261129">
 </head>
 <body class="bg-dark-panel">
@@ -37,7 +36,7 @@
             </div>
 
             <div class="tabla" id="tabla-container">
-                <table class="tabla_cliente"> <!-- Mantuve la clase por si tu CSS depende de ella -->
+                <table class="tabla_cliente"> 
                     <thead>
                         <tr>
                             <th>Placa</th>
@@ -69,25 +68,25 @@
 
                 <div class="form-group">
                     <label for="vehiculo-placa">Placa <span class="required">*</span></label>
-                    <input type="text" id="vehiculo-placa" placeholder="Ej. ABC-123" required>
+                    <input type="text" id="vehiculo-placa" maxlength="20" placeholder="Ej. ABC-123" required>
                 </div>
 
                 <div class="form-row">
                     <div class="form-group col-6">
                         <label for="vehiculo-marca">Marca <span class="required">*</span></label>
-                        <input type="text" id="vehiculo-marca" placeholder="Ej. Toyota, Chevrolet" required>
+                        <input type="text" id="vehiculo-marca" maxlength="60" placeholder="Ej. Toyota, Chevrolet" required>
                     </div>
 
                     <div class="form-group col-6">
                         <label for="vehiculo-modelo">Modelo <span class="required">*</span></label>
-                        <input type="text" id="vehiculo-modelo" placeholder="Ej. Corolla, Spark" required>
+                        <input type="text" id="vehiculo-modelo" maxlength="60" placeholder="Ej. Corolla, Spark" required>
                     </div>
                 </div>
 
                 <div class="form-group">
                     <label for="vehiculo-anio">Año <span class="required">*</span></label>
                     <!-- Cambiado a tipo number para el año -->
-                    <input type="number" id="vehiculo-anio" placeholder="Ej. 2022" required>
+                    <input type="number" id="vehiculo-anio" min="1886" placeholder="Ej. 2022" required>
                 </div>
 
                 <!-- Propietario (Desplegable) -->
@@ -96,7 +95,7 @@
                     <!-- Usamos un select para que el JS cargue los clientes existentes -->
                     <select id="vehiculo-propietario" class="form-control" required>
                         <option value="">Seleccione un cliente registrado...</option>
-                        <!-- Aquí tu JS (Vehiculo.js) insertará las opciones de los clientes -->
+                        <!--  (Vehiculo.js) insertará las opciones de los clientes -->
                     </select>
                 </div>
 
@@ -110,7 +109,7 @@
 
     <script src="assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="js/header_nav.js?v=responsive-20261129"></script>
-    <!-- ¡OJO! Aquí vinculamos el nuevo archivo JS que deberás crear -->
+    <!-- vinculamos el nuevo archivo JS que deberás crear -->
     <script src="js/Vehiculos.js"></script>
 </body>
 </html>
