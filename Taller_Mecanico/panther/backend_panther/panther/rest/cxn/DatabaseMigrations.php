@@ -2,7 +2,7 @@
 
 class DatabaseMigrations
 {
-    const MIGRATION_VERSION = '2026112702';
+    const MIGRATION_VERSION = '2026112902';
     const LOCK_NAME = 'panther_schema_migrations';
 
     public static function run(PDO $pdo)
@@ -51,6 +51,14 @@ class DatabaseMigrations
             );
         }
 
+        foreach (array('tbl_countries', 'tbl_states', 'tbl_cities') as $table) {
+            if (!self::tableExists($pdo, $table)) {
+                throw new RuntimeException(
+                    'Faltan tablas de ubicación. Importe los archivos de database/country_state_city antes de iniciar la API.'
+                );
+            }
+        }
+
         $pdo->exec(
             'CREATE TABLE IF NOT EXISTS documenttype (
                 id INT(11) NOT NULL AUTO_INCREMENT,
@@ -88,6 +96,29 @@ class DatabaseMigrations
         );
 
         $pdo->exec(
+            "INSERT IGNORE INTO cargos (id_cargo, nombre) VALUES
+                (7, 'Administrador'),
+                (3, 'Electricista Automotriz'),
+                (5, 'Jefe de Taller'),
+                (2, 'Mecánico Especialista'),
+                (1, 'Mecánico General'),
+                (8, 'nada'),
+                (6, 'Recepcionista'),
+                (4, 'Técnico de Diagnóstico')"
+        );
+
+        $pdo->exec(
+            "INSERT IGNORE INTO especialidades (id_especialidad, nombre) VALUES
+                (7, 'Administración'),
+                (5, 'Aire acondicionado'),
+                (6, 'Carrocería y pintura'),
+                (4, 'Diagnóstico general'),
+                (2, 'Electricidad automotriz'),
+                (3, 'Frenos y suspensión'),
+                (1, 'Motor y transmisión')"
+        );
+
+        $pdo->exec(
             "CREATE TABLE IF NOT EXISTS tecnicos (
                 id_tecnico INT NOT NULL AUTO_INCREMENT,
                 cedula VARCHAR(20) NOT NULL,
@@ -102,6 +133,8 @@ class DatabaseMigrations
                 UNIQUE KEY cedula (cedula)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
         );
+
+        self::addColumn($pdo, 'tecnicos', 'estado', "ENUM('Activo', 'Inactivo') NOT NULL DEFAULT 'Activo'");
 
         if (!self::foreignKeyExists($pdo, 'tecnicos', 'id_cargo', 'cargos', 'id_cargo')) {
             $pdo->exec(
@@ -128,6 +161,7 @@ class DatabaseMigrations
         self::addColumn($pdo, 'person', 'identitydocument', 'VARCHAR(20) NULL DEFAULT NULL');
         self::addColumn($pdo, 'person', 'email', 'TEXT DEFAULT NULL');
         self::addColumn($pdo, 'person', 'address', 'VARCHAR(60) DEFAULT NULL');
+        self::addColumn($pdo, 'person', 'city_id', 'INT(11) DEFAULT NULL');
 
         $pdo->exec('ALTER TABLE person MODIFY phone VARCHAR(20) NOT NULL');
 
@@ -141,6 +175,19 @@ class DatabaseMigrations
                     ADD CONSTRAINT fk_person_documenttype
                     FOREIGN KEY (document_type_id) REFERENCES documenttype (id)
                     ON UPDATE CASCADE'
+            );
+        }
+
+        if (!self::indexExists($pdo, 'person', 'city_id')) {
+            $pdo->exec('ALTER TABLE person ADD KEY city_id (city_id)');
+        }
+
+        if (!self::foreignKeyExists($pdo, 'person', 'city_id', 'tbl_cities', 'id')) {
+            $pdo->exec(
+                'ALTER TABLE person
+                    ADD CONSTRAINT fk_person_city
+                    FOREIGN KEY (city_id) REFERENCES tbl_cities (id)
+                    ON UPDATE CASCADE ON DELETE SET NULL'
             );
         }
     }

@@ -29,12 +29,26 @@ class Persons extends Request
 
         if (is_array($request) && !empty($request[0])) {
             $statement = $pdo->prepare(
-                "SELECT * FROM person WHERE id=? AND dateDelete IS NULL"
+                "SELECT person.*, tbl_cities.name AS city_name,
+                        tbl_states.id AS state_id, tbl_states.name AS state_name,
+                        tbl_countries.id AS country_id, tbl_countries.name AS country_name
+                 FROM person
+                 LEFT JOIN tbl_cities ON tbl_cities.id = person.city_id
+                 LEFT JOIN tbl_states ON tbl_states.id = tbl_cities.stateId
+                 LEFT JOIN tbl_countries ON tbl_countries.id = tbl_states.countryId
+                 WHERE person.id=? AND person.dateDelete IS NULL"
             );
             $statement->bindValue(1, (int) $request[0], PDO::PARAM_INT);
         } else {
             $statement = $pdo->prepare(
-                "SELECT * FROM person WHERE dateDelete IS NULL ORDER BY id"
+                "SELECT person.*, tbl_cities.name AS city_name,
+                        tbl_states.id AS state_id, tbl_states.name AS state_name,
+                        tbl_countries.id AS country_id, tbl_countries.name AS country_name
+                 FROM person
+                 LEFT JOIN tbl_cities ON tbl_cities.id = person.city_id
+                 LEFT JOIN tbl_states ON tbl_states.id = tbl_cities.stateId
+                 LEFT JOIN tbl_countries ON tbl_countries.id = tbl_states.countryId
+                 WHERE person.dateDelete IS NULL ORDER BY person.id"
             );
         }
 
@@ -51,7 +65,13 @@ class Persons extends Request
         $statement->bindParam(5, $object->identitydocument);
         $statement->bindParam(6, $object->email);
         $statement->bindParam(7, $object->address);
-        $statement->bindParam(8, $id);
+        $cityId = isset($object->city_id) && $object -> city_id !== ''
+            ? (int) $object->city_id
+            : null;
+              $statement->bindValue(8, $cityId, $cityId === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
+                $statement->bindParam(9, $id);
+
+
     }
 
     public static function insertParameter($object, $statement)
@@ -63,6 +83,10 @@ class Persons extends Request
         $statement->bindParam(5, $object->identitydocument);
         $statement->bindParam(6, $object->email);
         $statement->bindParam(7, $object->address);
+          $cityId = isset($object->city_id) && $object -> city_id !== ''
+            ? (int) $object->city_id
+            : null;
+              $statement->bindValue(8, $cityId, $cityId === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
     }
 
 }

@@ -89,12 +89,31 @@ CREATE TABLE `cargos` (
   UNIQUE KEY `nombre` (`nombre`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+INSERT INTO `cargos` (`id_cargo`, `nombre`) VALUES
+(7, 'Administrador'),
+(3, 'Electricista Automotriz'),
+(5, 'Jefe de Taller'),
+(2, 'Mecánico Especialista'),
+(1, 'Mecánico General'),
+(8, 'nada'),
+(6, 'Recepcionista'),
+(4, 'Técnico de Diagnóstico');
+
 CREATE TABLE `especialidades` (
   `id_especialidad` int(11) NOT NULL AUTO_INCREMENT,
   `nombre` varchar(100) NOT NULL,
   PRIMARY KEY (`id_especialidad`),
   UNIQUE KEY `nombre` (`nombre`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO `especialidades` (`id_especialidad`, `nombre`) VALUES
+(7, 'Administración'),
+(5, 'Aire acondicionado'),
+(6, 'Carrocería y pintura'),
+(4, 'Diagnóstico general'),
+(2, 'Electricidad automotriz'),
+(3, 'Frenos y suspensión'),
+(1, 'Motor y transmisión');
 
 CREATE TABLE `tecnicos` (
   `id_tecnico` int(11) NOT NULL AUTO_INCREMENT,

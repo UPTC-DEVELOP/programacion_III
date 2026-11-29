@@ -9,15 +9,25 @@
  */
 
 
+<?php
+/**<b>Descripcion:</b> Clase que <br/> Contiene las constantes para acceso a servicios restFul
+ * <b>Caso de Uso:</b> PANTHER-Seguridad <br/>
+ * @author Josué Nicolás Pinzón Villamil
+ */
+
+/**
+ * Recursos existentes para servicios restFul
+ */
 define("RESOURCES_URL", array(
     'users',
     'useraction',
     'roles',
     'documenttypes',
     'persons',
-    'tecnicos',
+    'locations',
     'cargos',
     'especialidades',
+    'tecnicos',
     'productos',
     'countries',
     'states',
@@ -35,3 +45,4 @@ define("AUTHORIZATION", "authorization");
  */
 define("INIT_TABLE", "init");
 ?>
+

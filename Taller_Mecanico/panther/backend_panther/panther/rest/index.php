@@ -7,8 +7,6 @@
  * *Importa los resources necesarios para el funcionamiento de la clase
  */
 
-
-
 require_once __DIR__ . '/cxn/Connection.php';
 
 require_once __DIR__ . '/ctrl/core/commun/Request.php';
@@ -19,10 +17,12 @@ require_once __DIR__ . '/ctrl/core/segurity/UserAction.php';
 require_once __DIR__ . '/ctrl/core/segurity/Roles.php';
 
 require_once __DIR__ . '/ctrl/business/Productos.php';
+require_once __DIR__ . '/ctrl/business/Servicios.php';
+
 require_once __DIR__ . '/ctrl/business/Countries.php';
 require_once __DIR__ . '/ctrl/business/States.php';
 require_once __DIR__ . '/ctrl/business/Cities.php';
-require_once __DIR__ . '/ctrl/business/Servicios.php';
+require_once __DIR__ . '/ctrl/business/Locations.php';
 
 require_once __DIR__ . '/view/ViewAPI.php';
 require_once __DIR__ . '/view/ViewXML.php';
@@ -40,15 +40,13 @@ require_once __DIR__ . '/model/core/segurity/User.php';
 require_once __DIR__ . '/querys/core/SegurityQuery.php';
 
 require_once __DIR__ . '/ctrl/business/Persons.php';
-require_once __DIR__ . '/ctrl/business/DocumentTypes.php';
+require_once __DIR__ . '/ctrl/business/DocumentTypes.php'; 
 require_once __DIR__ . '/ctrl/business/Tecnicos.php';
 require_once __DIR__ . '/ctrl/business/Cargos.php';
 require_once __DIR__ . '/ctrl/business/Especialidades.php';
 
 require_once __DIR__ . '/model/business/Person.php';
 require_once __DIR__ . '/querys/business/BusinessQuery.php';
-
-
 
 // Preparar manejo de excepciones
 /**

@@ -3534,3 +3534,141 @@ body {
   color: var(--text-primary);
 }
 
+.sidebar {
+  transition: transform 0.25s ease;
+}
+
+.sidebar-toggle {
+  display: none;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 40px;
+  color: var(--text-primary);
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.sidebar-backdrop {
+  display: none;
+}
+
+.top-navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.page-title-group {
+  min-width: 0;
+}
+
+@media (max-width: 991px) {
+  body.sidebar-open {
+    overflow: hidden;
+  }
+
+  .sidebar {
+    z-index: 1100;
+    transform: translateX(-100%);
+  }
+
+  body.sidebar-open .sidebar {
+    transform: translateX(0);
+  }
+
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1090;
+    display: block;
+    visibility: hidden;
+    padding: 0;
+    background: rgba(15, 23, 42, 0.48);
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+  }
+
+  body.sidebar-open .sidebar-backdrop {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .main-wrapper {
+    width: 100%;
+    min-width: 0;
+    margin-left: 0;
+    padding: 0;
+  }
+
+  .sidebar-toggle {
+    display: inline-flex;
+  }
+
+  .top-navbar {
+    min-height: var(--topbar-height);
+    height: auto;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 1rem;
+  }
+
+  .page-title-group {
+    flex: 1 1 160px;
+  }
+
+  .top-navbar-actions {
+    gap: 0.75rem;
+  }
+}
+
+@media (max-width: 575px) {
+  .top-navbar {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .page-title-group {
+    flex-basis: 110px;
+  }
+
+  .page-title-group h1 {
+    font-size: 1.1rem;
+  }
+
+  .page-subtitle {
+    display: none;
+  }
+
+  .top-navbar-actions {
+    gap: 0.5rem;
+  }
+
+  .top-navbar-actions > .btn-light,
+  .top-navbar-actions > .border-start {
+    display: none !important;
+  }
+
+  #navbarActionDropdown {
+    width: 40px;
+    height: 40px;
+    justify-content: center;
+    padding: 0.5rem !important;
+  }
+
+  #navbarActionDropdown > span {
+    display: none;
+  }
+
+  .container-fluid.p-4 {
+    padding: 1rem !important;
+  }
+}
+
