@@ -1,22 +1,12 @@
 <?php
-/**<b>Descripcion:</b> Clase que <br/> Contiene las constantes para acceso a servicios restFul
- * <b>Caso de Uso:</b> PANTHER-Seguridad <br/> 
- * @author Josué Nicolás Pinzón Villamil <a href = "mailto:jpinzon@j4sysol.com">jpinzon@j4sysol.com</a>
- */
-
 /**
- * Recursos existentes para servicios restFul
- */
-
-
-<?php
-/**<b>Descripcion:</b> Clase que <br/> Contiene las constantes para acceso a servicios restFul
- * <b>Caso de Uso:</b> PANTHER-Seguridad <br/>
+ * <b>Descripcion:</b> Clase que contiene las constantes para acceso a servicios RESTful.
+ * <b>Caso de Uso:</b> PANTHER-Seguridad
  * @author Josué Nicolás Pinzón Villamil
  */
 
 /**
- * Recursos existentes para servicios restFul
+ * Recursos existentes para servicios RESTful
  */
 define("RESOURCES_URL", array(
     'users',
@@ -32,7 +22,7 @@ define("RESOURCES_URL", array(
     'countries',
     'states',
     'cities',
-    'servicios'
+    'servicios',
     'tecnicos',
     'vehiculos'
 ));

@@ -19,9 +19,6 @@ require_once __DIR__ . '/ctrl/core/segurity/Roles.php';
 require_once __DIR__ . '/ctrl/business/Productos.php';
 require_once __DIR__ . '/ctrl/business/Servicios.php';
 
-require_once __DIR__ . '/ctrl/business/Countries.php';
-require_once __DIR__ . '/ctrl/business/States.php';
-require_once __DIR__ . '/ctrl/business/Cities.php';
 require_once __DIR__ . '/ctrl/business/Locations.php';
 
 require_once __DIR__ . '/view/ViewAPI.php';
