@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LJA Taller Mecánico - Crear Factura Electrónica</title>
+    <link rel="stylesheet" href="css/factura.css">
+</head>
+<body>
+
+    <main class="contenedor">
+        <!-- Cabecera con usuario logueado -->
+        <header class="encabezado">
+            <div class="marca-taller">
+                <h1>LJA Taller <span>Mecánico</span></h1>
+                <p class="subtitulo-header">Módulo de Facturación Electrónica DIAN</p>
+            </div>
+            <div class="info-usuario">
+                <span id="lblUsuario" class="badge-usuario">Usuario: ...</span>
+                <button type="button" id="btnCerrarSesion" class="btn-salir">Cerrar sesión</button>
+            </div>
+        </header>
+
+        <form id="formFactura">
+            <!-- 1. Datos de Resolución y Documento (Parametrización DIAN bloqueada + datos de factura) -->
+            <h2>1. Parámetros DIAN y Datos del Documento</h2>
+            <div class="fila-grid">
+                <div class="mb-3"><label for="factura-servicio" class="form-label fw-bold">1. Seleccionar Servicio a Facturar</label><select class="form-select" id="factura-servicio" required><option value="">Cargando servicios pendientes...</option></select></div>
+                <div class="input-group">
+                    <label for="nit">NIT Emisor (Fijo DIAN)</label>
+                    <input type="text" id="nit" value="12345" disabled>
+                </div>
+                <div class="input-group">
+                    <label for="numeroResolucion">Resolución DIAN (Fijo)</label>
+                    <input type="text" id="numeroResolucion" value="18760000001" disabled>
+                </div>
+                <div class="input-group">
+                    <label for="prefijoDcto">Prefijo Autorizado (Fijo)</label>
+                    <input type="text" id="prefijoDcto" value="SETP" disabled>
+                </div>
+                <div class="input-group">
+                    <label for="consecutivoDcto">Consecutivo Documento</label>
+                    <input type="number" id="consecutivoDcto" placeholder="Ej: 990000002" required>
+                </div>
+                <div class="input-group">
+                    <label for="fechaVencimiento">Fecha de Vencimiento</label>
+                    <input type="date" id="fechaVencimiento" required>
+                </div>
+                <div class="input-group">
+                    <label for="medioPago">Medio de Pago</label>
+                    <select id="medioPago" required>
+                        <option value="" disabled selected>Seleccione medio...</option>
+                        <option value="10">10 - Efectivo</option>
+                        <option value="42">42 - Consignación bancaria</option>
+                        <option value="48">48 - Tarjeta Crédito</option>
+                        <option value="49">49 - Tarjeta Débito</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 2. Datos Mínimos del Cliente (En blanco para digitar) -->
+            <h2>2. Información del Cliente</h2>
+            <div class="fila-grid">
+                <div class="input-group">
+                    <label for="nombreRazonSocial">Nombre o Razón Social</label>
+                    <input type="text" id="nombreRazonSocial" placeholder="Ej: Carlos Andrés Pérez" required>
+                </div>
+                <div class="input-group">
+                    <label for="tipoIdentificacion">Tipo Identificación</label>
+                    <select id="tipoIdentificacion" required>
+                        <option value="" disabled selected>Seleccione tipo...</option>
+                        <option value="CC">CC - Cédula de ciudadanía</option>
+                        <option value="NI">NI - NIT</option>
+                        <option value="CE">CE - Cédula de extranjería</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="numIdentificacion">Número de Identificación</label>
+                    <input type="text" id="numIdentificacion" placeholder="Sin dígito de verificación" required>
+                </div>
+                <div class="input-group">
+                    <label for="naturaleza">Naturaleza Jurídica</label>
+                    <select id="naturaleza" required>
+                        <option value="" disabled selected>Seleccione naturaleza...</option>
+                        <option value="NATURAL">Persona Natural</option>
+                        <option value="JURIDICA">Persona Jurídica</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 3. Datos Mínimos del Servicio / Producto del Taller (En blanco para digitar) -->
+            <h2>3. Detalle del Servicio o Repuesto</h2>
+            <div class="fila-grid">
+                <div class="input-group">
+                    <label for="codigoItem">Código Ítem</label>
+                    <input type="text" id="codigoItem" placeholder="Ej: SRV-01" required>
+                </div>
+                <div class="input-group">
+                    <label for="nombreItem">Descripción del Servicio / Repuesto</label>
+                    <input type="text" id="nombreItem" placeholder="Ej: Alineación y balanceo" required>
+                </div>
+                <div class="input-group">
+                    <label for="precioBaseUnitario">Precio Unitario (Sin IVA)</label>
+                    <input type="number" id="precioBaseUnitario" placeholder="Ej: 80000" min="1" required>
+                </div>
+                <div class="input-group">
+                    <label for="cantidad">Cantidad</label>
+                    <input type="number" id="cantidad" placeholder="Ej: 1" min="1" required>
+                </div>
+                <div class="input-group">
+                    <label for="tarifaIva">Tarifa IVA (%)</label>
+                    <select id="tarifaIva" required>
+                        <option value="19" selected>19% (IVA General)</option>
+                        <option value="5">5% (IVA Reducido)</option>
+                        <option value="0">0% (Exento)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Resumen automático del Total -->
+            <div class="resumen-totales">
+                <div class="resumen-info">
+                    <p>Total calculado automáticamente (Base + IVA):</p>
+                    <small>Unidad DIAN: 94 (Servicio/Unidad) | Forma de pago: 1 (Contado)</small>
+                </div>
+                <div id="lblTotalMostrado" class="total-numero">$0.0</div>
+            </div>
+
+            <button type="submit" id="btnCrearFactura" class="btn-crear">Emitir Factura Electrónica en Clarisa</button>
+        </form>
+
+        <!-- Cuadro donde se mostrará el CUFE y la respuesta JSON de Clarisa -->
+        <pre id="cajaRespuesta" class="caja-respuesta"></pre>
+    </main>
+
+    <script src="js/factura.js"></script>
+</body>
+</html>

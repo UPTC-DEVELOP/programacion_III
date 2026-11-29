@@ -1,0 +1,257 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+body {
+    /* Fondo Navy profundo con luces radiales difuminadas para un look moderno */
+    background-color: #060911;
+    background-image: 
+        radial-gradient(circle at 15% 20%, rgba(29, 78, 216, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(30, 58, 138, 0.25) 0%, transparent 50%),
+        linear-gradient(135deg, #060911 0%, #0b1329 50%, #070b16 100%);
+    background-attachment: fixed;
+    color: #f1f5f9;
+    min-height: 100vh;
+    padding: 32px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.contenedor {
+    width: 100%;
+    max-width: 920px;
+    /* Efecto cristal esmerilado (Blur / Glassmorphism) sobre el fondo Navy */
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(59, 130, 246, 0.18);
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 
+        0 20px 50px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    padding-bottom: 20px;
+    margin-bottom: 26px;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.marca-taller h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: -0.3px;
+}
+
+.marca-taller span {
+    color: #3b82f6;
+}
+
+.subtitulo-header {
+    font-size: 13px;
+    color: #94a3b8;
+    margin-top: 3px;
+}
+
+.info-usuario {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.badge-usuario {
+    background: rgba(37, 99, 235, 0.15);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    color: #93c5fd;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.btn-salir {
+    background: rgba(239, 68, 68, 0.15);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    padding: 7px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.btn-salir:hover {
+    background: #ef4444;
+    color: #ffffff;
+}
+
+h2 {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #60a5fa;
+    margin: 24px 0 14px 0;
+    letter-spacing: 0.8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+h2::before {
+    content: "";
+    display: inline-block;
+    width: 4px;
+    height: 14px;
+    background-color: #3b82f6;
+    border-radius: 2px;
+}
+
+/* Grilla responsiva y adaptativa */
+.fila-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 14px;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.input-group label {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #cbd5e1;
+}
+
+.input-group input,
+.input-group select {
+    background-color: rgba(30, 41, 59, 0.75);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    color: #ffffff;
+    padding: 11px 13px;
+    border-radius: 9px;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.input-group input::placeholder {
+    color: #64748b;
+}
+
+.input-group input:focus,
+.input-group select:focus {
+    border-color: #3b82f6;
+    background-color: rgba(30, 41, 59, 0.95);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+}
+
+/* Estilo visual para los campos fijos de la DIAN (disabled) */
+.input-group input:disabled {
+    background-color: rgba(15, 23, 42, 0.6);
+    border: 1px dashed rgba(148, 163, 184, 0.2);
+    color: #64748b;
+    cursor: not-allowed;
+    font-weight: 600;
+}
+
+.resumen-totales {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 58, 138, 0.25));
+    border: 1px solid rgba(59, 130, 246, 0.25);
+    padding: 18px 22px;
+    border-radius: 12px;
+    margin: 26px 0 20px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.resumen-info p {
+    font-size: 14px;
+    font-weight: 500;
+    color: #e2e8f0;
+}
+
+.resumen-info small {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.total-numero {
+    font-size: 26px;
+    font-weight: 800;
+    color: #34d399;
+    letter-spacing: -0.5px;
+}
+
+.btn-crear {
+    width: 100%;
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    color: #ffffff;
+    border: none;
+    padding: 15px;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+    transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.btn-crear:hover {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    box-shadow: 0 10px 25px rgba(37, 99, 235, 0.5);
+    transform: translateY(-1px);
+}
+
+.btn-crear:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.caja-respuesta {
+    margin-top: 22px;
+    background-color: rgba(6, 9, 17, 0.85);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    border-radius: 10px;
+    padding: 16px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 12.5px;
+    color: #34d399;
+    white-space: pre-wrap;
+    word-break: break-all;
+    display: none;
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 12px;
+    }
+    .contenedor {
+        padding: 20px 16px;
+    }
+    .marca-taller h1 {
+        font-size: 20px;
+    }
+    .total-numero {
+        font-size: 22px;
+    }
+}
