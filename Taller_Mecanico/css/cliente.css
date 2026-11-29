@@ -418,9 +418,15 @@ body.bg-dark-panel {
     .content-body {
         padding: 1rem;
     }
+    .content-body h2 {
+        font-size: 1.5rem;
+    }
     .form-row {
         flex-direction: column;
         gap: 0;
+    }
+    .form-row > .col-6 {
+        width: 100%;
     }
     .barra-busqueda {
         flex-direction: column;
@@ -430,6 +436,12 @@ body.bg-dark-panel {
     }
     .modal-card {
         padding: 1.25rem;
+    }
+    .modal-footer {
+        flex-wrap: wrap;
+    }
+    .modal-footer .btn {
+        flex: 1 1 100%;
     }
     .tabla {
         overflow-x: auto;

@@ -3,35 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#080d1b">
-    <title>LJA Taller | Gestión de productos</title>
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Productos</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Russo+One&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <link rel="stylesheet" href="css/Productos.css">
+    <link rel="stylesheet" href="assets/libs/bootstrap-icons/bootstrap-icons.css">
+    <link href="assets/libs/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/main.css?v=responsive-20261129">
+    <link rel="stylesheet" href="css/Productos.css?v=responsive-20261129">
 </head>
-<body>
-    <div class="productos-shell">
-        <header class="productos-topbar">
-            <a class="brand" href="index.html" aria-label="Volver al panel LJA Taller">
-                <span class="brand-mark"><i data-lucide="wrench"></i></span>
-                <span class="brand-name">LJA <strong>TALLER</strong></span>
-            </a>
+<body class="bg-dark-panel">
+    <div id="sidebar-component"></div>
 
-            <div class="topbar-context">
-                <span class="context-dot"></span>
-                Panel administrativo
-            </div>
-
-            <a class="back-link" href="index.html">
-                <i data-lucide="arrow-left"></i>
-                <span>Volver al panel</span>
-            </a>
-        </header>
-
-        <main class="productos-main">
+    <div class="main-wrapper">
+        <div id="header-component"></div>
+        <div class="productos-shell">
+            <main class="productos-main">
             <section class="page-heading">
                 <div>
                     <div class="eyebrow"><span></span> INVENTARIO / ADMINISTRACIÓN</div>
@@ -194,9 +180,13 @@
                 <span>© 2026 LJA Taller Mecánico</span>
                 <span>Administración de productos</span>
             </footer>
-        </main>
+            </main>
+        </div>
     </div>
 
+    <script src="assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="js/header_nav.js?v=responsive-20261129"></script>
     <script src="js/Productos.js"></script>
 </body>
 </html>
