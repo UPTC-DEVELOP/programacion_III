@@ -5140,3 +5140,175 @@ footer#contacto .mapa-footer iframe {
     padding: 16px;
   }
 }
+
+
+/* MÓDULO SERVICIOS */
+/* La sección reutiliza los estilos del módulo de vehículos */
+
+.btn-nuevo-servicio {
+  padding: 13px 20px;
+  border: none;
+  border-radius: 10px;
+  background-color: #fbc515;
+  color: #111111;
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-nuevo-servicio:hover {
+  background-color: #eeb900;
+}
+
+.estado-servicio {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.estado-servicio.activo {
+  background-color: #e3f6e8;
+  color: #1e7b3a;
+}
+
+.estado-servicio.finalizado {
+  background-color: #e9e9e9;
+  color: #555555;
+}
+
+.sin-asignar {
+  color: #999999;
+  font-style: italic;
+}
+
+
+/* Gestión del servicio (empleado, repuestos, horas, valor, IVA y finalizar) */
+
+.contenido-gestion-servicio {
+  width: 820px;
+}
+
+.mensaje-gestion {
+  min-height: 20px;
+  margin: 10px 0;
+  font-weight: 600;
+}
+
+.mensaje-gestion.exito {
+  color: #1e7b3a;
+}
+
+.mensaje-gestion.error {
+  color: #c0392b;
+}
+
+.bloque-gestion {
+  margin-bottom: 18px;
+  padding: 16px;
+  border: 1px solid #e3e3e3;
+  border-radius: 12px;
+}
+
+.bloque-gestion h3 {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+
+.dato-gestion {
+  margin: 0 0 10px;
+}
+
+.fila-gestion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.fila-gestion select,
+.fila-gestion input {
+  flex: 1;
+  min-width: 140px;
+  padding: 10px 12px;
+  border: 1px solid #d0d0d0;
+  border-radius: 10px;
+  font-family: inherit;
+}
+
+.btn-gestion {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 10px;
+  background-color: #111111;
+  color: #ffffff;
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-gestion:hover {
+  background-color: #333333;
+}
+
+.btn-gestion:disabled,
+.fila-gestion select:disabled,
+.fila-gestion input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-gestionar-servicio {
+  padding: 8px 14px;
+  margin-right: 6px;
+  border: none;
+  border-radius: 8px;
+  background-color: #fbc515;
+  color: #111111;
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tabla-gestion {
+  width: 100%;
+  margin-bottom: 10px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.tabla-gestion th,
+.tabla-gestion td {
+  padding: 8px;
+  border-bottom: 1px solid #eeeeee;
+  text-align: left;
+}
+
+.resumen-valores {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 20px;
+  margin: 14px 0 0;
+}
+
+.resumen-valores dt {
+  color: #555555;
+}
+
+.resumen-valores dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+.resumen-valores .total-servicio {
+  font-size: 18px;
+  color: #111111;
+}
+
+@media (max-width: 600px) {
+  .tabla-gestion {
+    font-size: 12px;
+  }
+}

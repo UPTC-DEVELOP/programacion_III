@@ -53,6 +53,7 @@ require_once 'querys/business/FacturacionQuery.php';
 require_once 'querys/business/VehiculoQuery.php';
 require_once 'querys/business/ServicioQuery.php';
 require_once 'querys/business/SolicitudInformacionQuery.php';
+require_once 'querys/business/GestionServicioQuery.php';
 
 // Controladores de negocio
 require_once 'ctrl/business/Persons.php';
@@ -63,6 +64,7 @@ require_once 'ctrl/business/Facturacion.php';
 require_once 'ctrl/business/Vehiculos.php'; 
 require_once 'ctrl/business/Servicios.php';
 require_once 'ctrl/business/Solicitudes.php';
+require_once 'ctrl/business/GestionServicios.php';
 
 // Seleccionar formato de respuesta
 $format = isset($_GET[FORMAT]) ? $_GET[FORMAT] : JSON;
