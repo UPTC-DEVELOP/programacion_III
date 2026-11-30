@@ -1,546 +1,408 @@
-// datos similados
-const clientes = [{
-        id: 1,
-        nombre: "Carlos Pérez"
-    },
-    {
-        id: 2,
-        nombre: "Laura Gómez"
-    },
-    {
-        id: 3,
-        nombre: "Andrés Martínez"
-    }
-];
-
-const vehiculos = [{
-        placa: "ABC123",
-        marca: "Chevrolet",
-        modelo: "Spark",
-        idCliente: 1
-    },
-    {
-        placa: "DEF456",
-        marca: "Renault",
-        modelo: "Logan",
-        idCliente: 1
-    },
-    {
-        placa: "XYZ789",
-        marca: "Mazda",
-        modelo: "Mazda 3",
-        idCliente: 2
-    },
-    {
-        placa: "JKL321",
-        marca: "Toyota",
-        modelo: "Corolla",
-        idCliente: 3
-    }
-];
-
-const empleados = [{
-        id: 1,
-        nombre: "Miguel Torres",
-        disponible: true
-    },
-    {
-        id: 2,
-        nombre: "Juan Rodríguez",
-        disponible: false
-    },
-    {
-        id: 3,
-        nombre: "Daniel López",
-        disponible: true
-    }
-];
-
-const clienteSelect = document.getElementById("cliente");
-const placaSelect = document.getElementById("placa");
-const empleadoSelect = document.getElementById("empleado");
-
-
-// cargar clientes 
-
-function cargarClientes() {
-
-    clientes.forEach((cliente) => {
-
-        const option = document.createElement("option");
-
-        option.value = cliente.id;
-        option.textContent = cliente.nombre;
-
-        clienteSelect.appendChild(option);
-    });
+"use strict";
+const $ = (id) => document.getElementById(id);
+const campos = {
+  clientes: [
+    ["cedula", "Cédula"],
+    ["nombres", "Nombres"],
+    ["apellidos", "Apellidos"],
+    ["telefono", "Teléfono"],
+    ["direccion", "Dirección"],
+  ],
+  vehiculos: [
+    ["placa", "Placa"],
+    ["modelo", "Modelo"],
+    ["color", "Color"],
+    ["fechaHoraIngreso", "Fecha de ingreso", "datetime-local"],
+    ["idCliente", "Cliente", "clientes"],
+  ],
+  empleados: [
+    ["identificacion", "Identificación"],
+    ["nombres", "Nombres"],
+    ["apellidos", "Apellidos"],
+    ["telefono", "Teléfono"],
+    ["cargo", "Cargo"],
+    ["estadoDisponible", "Disponible", "disponibilidad"],
+  ],
+  servicios: [
+    ["idCliente", "Cliente", "clientes"],
+    ["placa", "Vehículo", "vehiculos"],
+    ["descripcionServicio", "Descripción"],
+    ["idEmpleado", "Empleado", "empleados"],
+    ["fechaServicio", "Fecha", "date"],
+    ["horaServicio", "Hora", "time"],
+    ["estadoServicio", "Estado", "estados"],
+    ["observacionesFinales", "Observaciones", "opcional"],
+  ],
+  repuestos: [
+    ["idServicio", "Servicio", "servicios"],
+    ["referencia", "Referencia"],
+    ["descripcion", "Descripción"],
+    ["marca", "Marca"],
+    ["cantidad", "Cantidad", "positivo"],
+    ["precioUnitario", "Precio unitario", "numero"],
+  ],
+  horas: [
+    ["idServicio", "Servicio", "servicios"],
+    ["horasTrabajadas", "Horas trabajadas", "positivo"],
+    ["tarifaHora", "Tarifa por hora", "numero"],
+  ],
+  facturas: [
+    ["numeroFactura", "Número de factura"],
+    ["idServicio", "Servicio finalizado", "finalizados"],
+    ["porcentajeUtilidad", "Utilidad (%)", "numero"],
+    ["formaPago", "Forma de pago", "pagos"],
+  ],
+};
+const nombres = {
+  clientes: "Clientes",
+  vehiculos: "Vehículos",
+  empleados: "Empleados",
+  servicios: "Servicios",
+  repuestos: "Repuestos",
+  horas: "Horas trabajadas",
+  facturas: "Facturación",
+  electronica: "Facturación electrónica",
+};
+const listas = {
+  disponibilidad: [
+    ["1", "Sí"],
+    ["0", "No"],
+  ],
+  estados: ["Pendiente", "En proceso", "Finalizado", "Cancelado"].map((x) => [
+    x,
+    x,
+  ]),
+  pagos: ["Efectivo", "Transferencia", "Tarjeta"].map((x) => [x, x]),
+};
+let modulo = "",
+  editando = null,
+  datos = {},
+  version = 0;
+function nodo(tag, txt, parent) {
+  const e = document.createElement(tag);
+  if (txt !== null) e.textContent = txt;
+  if (parent) parent.append(e);
+  return e;
 }
-
-function cargarVehiculos(idCliente) {
-
-    placaSelect.innerHTML =
-        '<option value="">Seleccione un vehículo</option>';
-
-    const vehiculosCliente = vehiculos.filter(
-        (vehiculo) => vehiculo.idCliente === idCliente
-    );
-
-    vehiculosCliente.forEach((vehiculo) => {
-
-        const option = document.createElement("option");
-
-        option.value = vehiculo.placa;
-
-        option.textContent =
-            `${vehiculo.placa} - ${vehiculo.marca} ${vehiculo.modelo}`;
-
-        placaSelect.appendChild(option);
-    });
+function boton(parent, txt, fn) {
+  const b = nodo("button", txt, parent);
+  b.type = "button";
+  b.onclick = async () => {
+    b.disabled = true;
+    try {
+      await fn();
+    } catch (e) {
+      mensaje(e.message, true);
+    } finally {
+      b.disabled = false;
+    }
+  };
+  return b;
 }
-
-function cargarEmpleadosDisponibles() {
-
-    const empleadosDisponibles = empleados.filter(
-        (empleado) => empleado.disponible
-    );
-
-    empleadosDisponibles.forEach((empleado) => {
-
-        const option = document.createElement("option");
-
-        option.value = empleado.id;
-        option.textContent = empleado.nombre;
-
-        empleadoSelect.appendChild(option);
-    });
+function mensaje(txt, error = false) {
+  $("mensaje").textContent = txt;
+  $("mensaje").style.color = error ? "#b91c1c" : "#166534";
 }
-
-clienteSelect.addEventListener("change", () => {
-
-    const idCliente = Number(clienteSelect.value);
-
-    cargarVehiculos(idCliente);
-});
-
-cargarClientes();
-cargarEmpleadosDisponibles();
-
-// REGISTRO DE SERVICIOS
-
-
-
-const serviceForm = document.getElementById("serviceForm");
-const descripcionInput = document.getElementById("descripcionServicio");
-const fechaInput = document.getElementById("fechaServicio");
-const horaInput = document.getElementById("horaServicio");
-const formMessage = document.getElementById("formMessage");
-
-// Arreglo donde se almacenarán los servicios
-const servicios = [];
-
-let siguienteId = 1;
-
-// Guarda el ID del servicio que se está editando
-let servicioEditandoId = null;
-
-const submitBtn = document.getElementById("submitBtn");
-const cancelBtn = document.getElementById("cancelBtn");
-
-// REGISTRAR SERVICIO
-
-serviceForm.addEventListener("submit", (event) => {
-
-    event.preventDefault();
-
-    const idCliente = Number(clienteSelect.value);
-    const placa = placaSelect.value;
-    const idEmpleado = Number(empleadoSelect.value);
-    const descripcionServicio = descripcionInput.value.trim();
-    const fechaServicio = fechaInput.value;
-    const horaServicio = horaInput.value;
-
-
-    // VALIDACIONES
-
-
-    if (!idCliente ||
-        !placa ||
-        !idEmpleado ||
-        !descripcionServicio ||
-        !fechaServicio ||
-        !horaServicio
-    ) {
-
-        mostrarMensaje(
-            "Por favor completa todos los campos.",
-            "error"
-        );
-
-        return;
-    }
-
-
-    // Verificar que el cliente exista
-
-    const clienteExiste = clientes.some(
-        (cliente) => cliente.id === idCliente
-    );
-
-    if (!clienteExiste) {
-
-        mostrarMensaje(
-            "El cliente seleccionado no existe.",
-            "error"
-        );
-
-        return;
-    }
-
-
-    // Verificar que el vehículo exista
-    // y pertenezca al cliente
-
-    const vehiculoValido = vehiculos.some(
-        (vehiculo) =>
-        vehiculo.placa === placa &&
-        vehiculo.idCliente === idCliente
-    );
-
-    if (!vehiculoValido) {
-
-        mostrarMensaje(
-            "El vehículo no pertenece al cliente seleccionado.",
-            "error"
-        );
-
-        return;
-    }
-
-
-    // Verificar que el empleado exista
-    // y esté disponible
-
-    const empleadoValido = empleados.some(
-        (empleado) =>
-        empleado.id === idEmpleado &&
-        empleado.disponible
-    );
-
-    if (!empleadoValido) {
-
-        mostrarMensaje(
-            "Debe seleccionar un empleado disponible.",
-            "error"
-        );
-
-        return;
-    }
-
-    //ACTUALIZAR SERVICIO
-
-
-    if (servicioEditandoId !== null) {
-
-        const servicio = servicios.find(
-            (servicio) =>
-            servicio.idServicio === servicioEditandoId
-        );
-
-        if (servicio) {
-
-            servicio.idCliente = idCliente;
-            servicio.placa = placa;
-            servicio.descripcionServicio = descripcionServicio;
-            servicio.idEmpleado = idEmpleado;
-            servicio.fechaServicio = fechaServicio;
-            servicio.horaServicio = horaServicio;
-
-            mostrarServicios();
-
-            mostrarMensaje(
-                "Servicio actualizado correctamente.",
-                "exito"
-            );
-
-            serviceForm.reset();
-
-            placaSelect.innerHTML =
-                '<option value="">Seleccione un vehículo</option>';
-
-            servicioEditandoId = null;
-
-            submitBtn.textContent = "Registrar servicio";
-
-            cancelBtn.hidden = true;
-
-            return;
-        }
-    }
-
-
-    // CREAR SERVICIO
-
-    const nuevoServicio = {
-
-        idServicio: siguienteId,
-        idCliente: idCliente,
-        placa: placa,
-        descripcionServicio: descripcionServicio,
-        idEmpleado: idEmpleado,
-        fechaServicio: fechaServicio,
-        horaServicio: horaServicio
-
-    };
-
-    // Guardar servicio
-
-    servicios.push(nuevoServicio);
-
-    // Preparar ID para el siguiente servicio
-
-    siguienteId++;
-
-    // Actualizar tabla
-
-    mostrarServicios();
-
-    console.log("Servicios registrados:", servicios);
-
-
-    mostrarMensaje(
-        "Servicio registrado correctamente.",
-        "exito"
-    );
-
-
-    // Limpiar formulario
-
-    serviceForm.reset();
-
-    placaSelect.innerHTML =
-        '<option value="">Seleccione un vehículo</option>';
-});
-
-// MOSTRAR MENSAJES
-
-function mostrarMensaje(mensaje, tipo) {
-
-    formMessage.textContent = mensaje;
-
-    if (tipo === "exito") {
-        formMessage.style.color = "#16a34a";
+function nombre(x) {
+  return `${x.nombres} ${x.apellidos}`;
+}
+async function consultar(r) {
+  try {
+    const d = await peticionAPI(r);
+    return Array.isArray(d) ? d : [];
+  } catch (e) {
+    if (/no (se )?encontr|sin registros/i.test(e.message)) return [];
+    throw e;
+  }
+}
+function opciones(select, items, valor = "") {
+  select.replaceChildren(new Option("Seleccione", ""));
+  items.forEach(([v, t]) => select.add(new Option(t, v)));
+  select.value = String(valor ?? "");
+}
+function items(tipo, registro = {}) {
+  if (listas[tipo]) return listas[tipo];
+  if (tipo === "clientes") return datos.clientes.map((x) => [x.id, nombre(x)]);
+  if (tipo === "vehiculos")
+    return datos.vehiculos
+      .filter(
+        (x) => String(x.idCliente) === String($("campo_idCliente")?.value),
+      )
+      .map((x) => [x.placa, `${x.placa} - ${x.modelo}`]);
+  if (tipo === "empleados")
+    return datos.empleados
+      .filter(
+        (x) =>
+          Number(x.estadoDisponible) === 1 ||
+          String(x.id) === String(registro.idEmpleado),
+      )
+      .map((x) => [x.id, nombre(x)]);
+  return datos.servicios
+    .filter((x) => tipo !== "finalizados" || x.estadoServicio === "Finalizado")
+    .map((x) => [x.id, `${x.id} - ${x.placa} - ${x.descripcionServicio}`]);
+}
+function formulario(parent, registro = {}) {
+  const f = nodo("form", null, parent);
+  const grid = nodo("div", null, f);
+  grid.className = "campos";
+  for (const [k, label, t] of campos[modulo]) {
+    const l = nodo("label", label, grid);
+    const esLista =
+      !!listas[t] ||
+      [
+        "clientes",
+        "vehiculos",
+        "empleados",
+        "servicios",
+        "finalizados",
+      ].includes(t);
+    const e = nodo(esLista ? "select" : "input", null, l);
+    e.id = "campo_" + k;
+    e.name = k;
+    e.required = t !== "opcional";
+    if (esLista) {
+      opciones(
+        e,
+        items(t, registro),
+        registro[k] ??
+          (t === "estados" ? "Pendiente" : t === "disponibilidad" ? "1" : ""),
+      );
     } else {
-        formMessage.style.color = "#dc2626";
+      e.type = ["date", "time", "datetime-local"].includes(t)
+        ? t
+        : ["numero", "positivo"].includes(t)
+          ? "number"
+          : "text";
+      if (e.type === "number") {
+        e.step = "0.01";
+        e.min = t === "positivo" ? "0.01" : "0";
+      }
+      let v = registro[k] ?? "";
+      if (t === "datetime-local") v = String(v).replace(" ", "T").slice(0, 16);
+      if (t === "time") v = String(v).slice(0, 5);
+      e.value = v;
     }
+  }
+  if (modulo === "servicios")
+    $("campo_idCliente").onchange = () =>
+      opciones($("campo_placa"), items("vehiculos"));
+  const acciones = nodo("div", null, f);
+  acciones.className = "acciones";
+  const guardar = nodo(
+    "button",
+    editando ? "Guardar cambios" : "Registrar",
+    acciones,
+  );
+  guardar.type = "submit";
+  boton(acciones, "Cancelar / Limpiar", () => abrir(modulo));
+  f.onsubmit = async (ev) => {
+    ev.preventDefault();
+    guardar.disabled = true;
+    try {
+      const payload = Object.fromEntries(new FormData(f));
+      for (const [k, , t] of campos[modulo]) {
+        if (
+          [
+            "clientes",
+            "empleados",
+            "servicios",
+            "finalizados",
+            "disponibilidad",
+            "numero",
+            "positivo",
+          ].includes(t)
+        )
+          payload[k] = Number(payload[k]);
+        if (t === "datetime-local")
+          payload[k] = payload[k].replace("T", " ") + ":00";
+        if (t === "time") payload[k] += ":00";
+      }
+      if (modulo === "servicios") {
+        payload.observacionesFinales = payload.observacionesFinales || null;
+        payload.fechaHoraFinalizacion =
+          payload.estadoServicio === "Finalizado"
+            ? registro.fechaHoraFinalizacion || fechaLocal()
+            : null;
+      }
+      await peticionAPI(
+        modulo + (editando ? "/" + editando : ""),
+        editando ? "PUT" : "POST",
+        payload,
+      );
+      await abrir(modulo);
+      mensaje("Registro guardado correctamente.");
+    } catch (e) {
+      mensaje(e.message, true);
+    } finally {
+      guardar.disabled = false;
+    }
+  };
 }
-
-// MOSTRAR SERVICIOS
-
-const servicesTableBody =
-    document.getElementById("servicesTableBody");
-
-
-function mostrarServicios() {
-
-    // Limpiar tabla antes de volver a mostrar los datos
-    servicesTableBody.innerHTML = "";
-
-
-    // Mostrar mensaje si no existen servicios
-    if (servicios.length === 0) {
-
-        servicesTableBody.innerHTML = `
-            <tr>
-                <td colspan="8" style="text-align: center;">
-                    No hay servicios registrados.
-                </td>
-            </tr>
-        `;
-
-        return;
-    }
-
-
-    servicios.forEach((servicio) => {
-
-        // Buscar información del cliente
-        const cliente = clientes.find(
-            (cliente) =>
-            cliente.id === servicio.idCliente
-        );
-
-
-        // Buscar información del empleado
-        const empleado = empleados.find(
-            (empleado) =>
-            empleado.id === servicio.idEmpleado
-        );
-
-
-        // Crear fila
-        const fila = document.createElement("tr");
-
-
-        fila.innerHTML = `
-            <td>${servicio.idServicio}</td>
-
-            <td>
-                ${cliente ? cliente.nombre : "No encontrado"}
-            </td>
-
-            <td>
-                ${servicio.placa}
-            </td>
-
-            <td>
-                ${servicio.descripcionServicio}
-            </td>
-
-            <td>
-                ${empleado ? empleado.nombre : "No encontrado"}
-            </td>
-
-            <td>
-                ${servicio.fechaServicio}
-            </td>
-
-            <td>
-                ${servicio.horaServicio}
-            </td>
-
-            <td>
-                <div class="table-actions">
-
-                    <button
-                        class="btn-edit"
-                        data-id="${servicio.idServicio}"
-                    >
-                        Editar
-                    </button>
-
-                    <button
-                        class="btn-delete"
-                        data-id="${servicio.idServicio}"
-                    >
-                        Eliminar
-                    </button>
-
-                </div>
-            </td>
-        `;
-
-
-        servicesTableBody.appendChild(fila);
+function fechaLocal() {
+  const d = new Date();
+  return new Date(d - d.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 19)
+    .replace("T", " ");
+}
+function tabla(parent, rows, cols, acciones) {
+  const wrap = nodo("div", null, parent);
+  wrap.className = "tabla";
+  const table = nodo("table", null, wrap);
+  const head = nodo("tr", null, nodo("thead", null, table));
+  cols.forEach((c) => nodo("th", c, head));
+  if (acciones) nodo("th", "Acciones", head);
+  const body = nodo("tbody", null, table);
+  if (!rows.length) {
+    const td = nodo("td", "No hay registros.", nodo("tr", null, body));
+    td.colSpan = cols.length + 1;
+  }
+  rows.forEach((r) => {
+    const tr = nodo("tr", null, body);
+    cols.forEach((c) => nodo("td", String(r[c] ?? ""), tr));
+    if (acciones) acciones(nodo("td", null, tr), r);
+  });
+}
+async function abrir(r, registro = null) {
+  const actual = ++version;
+  modulo = r;
+  editando = registro?.id ?? null;
+  mensaje("Cargando...");
+  const p = $("contenido");
+  p.replaceChildren();
+  nodo("h2", nombres[r], p);
+  if (r === "electronica") {
+    await electronica(p);
+    if (actual === version) mensaje("");
+    return;
+  }
+  const deps =
+    {
+      vehiculos: ["clientes"],
+      servicios: ["clientes", "vehiculos", "empleados"],
+      repuestos: ["servicios"],
+      horas: ["servicios"],
+      facturas: ["servicios"],
+    }[r] || [];
+  const resultado = await Promise.all([...deps, r].map(consultar));
+  if (actual !== version) return;
+  [...deps, r].forEach((k, i) => (datos[k] = resultado[i]));
+  formulario(p, registro || {});
+  const cols = [
+    "id",
+    ...campos[r].map((x) => x[0]),
+    ...({
+      repuestos: ["subtotal"],
+      horas: ["subtotalManoObra"],
+      facturas: ["costoBase", "valorUtilidad", "valorIVA", "totalFactura"],
+      servicios: ["fechaHoraFinalizacion"],
+    }[r] || []),
+  ];
+  tabla(p, datos[r], cols, (td, row) => {
+    boton(td, "Editar", () => abrir(r, row));
+    boton(td, "Eliminar", async () => {
+      if (confirm("¿Eliminar registro " + row.id + "?")) {
+        await peticionAPI(r + "/" + row.id, "DELETE");
+        await abrir(r);
+        mensaje("Registro eliminado.");
+      }
     });
+  });
+  mensaje("");
 }
-
-
-// Mostrar estado inicial de la tabla
-mostrarServicios();
-
-function editarServicio(idServicio) {
-
-    const servicio = servicios.find(
-        (servicio) => servicio.idServicio === idServicio
-    );
-
-    if (!servicio) {
-        return;
+async function electronica(p) {
+  const recurso = "facturacionelectronica";
+  const sesion = await peticionAPI(recurso);
+  nodo(
+    "p",
+    sesion.autenticado
+      ? "Clarisa: " + sesion.usuario
+      : "Clarisa: sesión no iniciada",
+    p,
+  );
+  const f = nodo("form", null, p);
+  f.className = "campos";
+  const u = nodo("input", null, f);
+  u.placeholder = "Usuario Clarisa";
+  u.required = true;
+  const c = nodo("input", null, f);
+  c.type = "password";
+  c.placeholder = "Contraseña Clarisa";
+  c.required = true;
+  const b = nodo("button", "Iniciar sesión Clarisa", f);
+  b.type = "submit";
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    b.disabled = true;
+    try {
+      await peticionAPI(recurso + "/login", "POST", {
+        usuario: u.value,
+        contrasenia: c.value,
+      });
+      await abrir("electronica");
+      mensaje("Sesión Clarisa iniciada.");
+    } catch (e) {
+      mensaje(e.message, true);
+    } finally {
+      b.disabled = false;
     }
-
-    servicioEditandoId = idServicio;
-
-    // Cargar cliente
-    clienteSelect.value = servicio.idCliente;
-
-    // Cargar vehículos correspondientes al cliente
-    cargarVehiculos(servicio.idCliente);
-
-    // Seleccionar vehículo
-    placaSelect.value = servicio.placa;
-
-    // Cargar demás datos
-    empleadoSelect.value = servicio.idEmpleado;
-    descripcionInput.value = servicio.descripcionServicio;
-    fechaInput.value = servicio.fechaServicio;
-    horaInput.value = servicio.horaServicio;
-
-    // Cambiar botón principal
-    submitBtn.textContent = "Guardar cambios";
-
-    // Mostrar botón cancelar
-    cancelBtn.hidden = false;
-
-    mostrarMensaje(
-        "Editando servicio #" + idServicio,
-        "exito"
-    );
-
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-    });
+  };
+  boton(p, "Cerrar sesión Clarisa", async () => {
+    await peticionAPI(recurso, "DELETE");
+    await abrir("electronica");
+  });
+  nodo("h2", "Facturas internas", p);
+  const facturas = await consultar("facturas");
+  const salida = nodo("pre", "", p);
+  tabla(
+    p,
+    facturas,
+    ["id", "numeroFactura", "totalFactura", "formaPago"],
+    (td, r) => {
+      boton(td, "Generar JSON", async () => {
+        salida.textContent = JSON.stringify(
+          await peticionAPI(recurso + "/generar/" + r.id),
+          null,
+          2,
+        );
+      });
+      boton(td, "Enviar a pruebas", async () => {
+        if (confirm("¿Solicitar envío al ambiente de pruebas?")) {
+          const res = await peticionAPI(recurso + "/enviar/" + r.id, "POST");
+          await abrir("electronica");
+          mensaje("Estado: " + res.estado);
+        }
+      });
+    },
+  );
+  nodo("h2", "Historial electrónico", p);
+  tabla(
+    p,
+    await consultar(recurso + "/historial"),
+    ["idFactura", "numeroFactura", "fechaEnvio", "estado", "cufe"],
+    (td, r) =>
+      boton(td, "Consultar respuesta", () => {
+        salida.textContent = String(r.respuesta ?? "Sin respuesta");
+      }),
+  );
 }
-
-
-servicesTableBody.addEventListener("click", (event) => {
-
-    const idServicio = Number(
-        event.target.dataset.id
-    );
-
-    // EDITAR
-    if (event.target.classList.contains("btn-edit")) {
-        editarServicio(idServicio);
+if (!obtenerToken()) {
+  location.replace("index.html#login");
+} else {
+  $("usuarioActual").textContent =
+    "Usuario: " + (sessionStorage.getItem("usuarioPanther") || "");
+  Object.entries(nombres).forEach(([r, n]) =>
+    boton($("menu"), n, () => abrir(r)),
+  );
+  $("salir").onclick = async () => {
+    try {
+      await peticionAPI("facturacionelectronica", "DELETE");
+    } catch (e) {
+    } finally {
+      eliminarToken();
+      sessionStorage.removeItem("usuarioPanther");
+      location.replace("index.html#login");
     }
-
-    // ELIMINAR
-    if (event.target.classList.contains("btn-delete")) {
-        eliminarServicio(idServicio);
-    }
-
-});
-
-cancelBtn.addEventListener("click", () => {
-
-    servicioEditandoId = null;
-
-    serviceForm.reset();
-
-    placaSelect.innerHTML =
-        '<option value="">Seleccione un vehículo</option>';
-
-    submitBtn.textContent = "Registrar servicio";
-
-    cancelBtn.hidden = true;
-
-    formMessage.textContent = "";
-});
-
-function eliminarServicio(idServicio) {
-
-    const indice = servicios.findIndex(
-        (servicio) => servicio.idServicio === idServicio
-    );
-
-    if (indice === -1) {
-        return;
-    }
-
-    const confirmar = confirm(
-        "¿Está seguro de eliminar este servicio?"
-    );
-
-    if (!confirmar) {
-        return;
-    }
-
-    servicios.splice(indice, 1);
-
-    mostrarServicios();
-
-    mostrarMensaje(
-        "Servicio eliminado correctamente.",
-        "exito"
-    );
+  };
+  abrir("servicios").catch((e) => mensaje(e.message, true));
 }

@@ -1,0 +1,1 @@
+{"version":2,"defects":{"UserActionTest::testEncryptPassword":8},"times":{"ConnectionTest::testConnectionInstance":0.005,"ConnectionTest::testPDOConnection":0.001,"RequestTest::testInsertParameterBinding":0.003,"UserActionTest::testEncryptPassword":0.369,"UserActionTest::testGenerateApiKey":0.002}}

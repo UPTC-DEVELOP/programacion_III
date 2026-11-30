@@ -36,6 +36,9 @@
                 <li>
                     <a href="#contacto">Contacto</a>
                 </li>
+                <li>
+                     <a href="#login">Iniciar sesión</a>
+                </li>
 
             </ul>
 
@@ -228,7 +231,57 @@
 
         </section>
 
+<section class="contact section" id="login">
 
+    <div class="container contact-box">
+
+        <div>
+            <span class="section-label">
+                Administración
+            </span>
+
+            <h2>Iniciar sesión</h2>
+
+            <p>
+                Ingresa tus credenciales para acceder
+                al sistema de gestión del taller mecánico.
+            </p>
+        </div>
+
+        <form id="loginForm" class="contact-form">
+
+            <input
+                type="text"
+                id="usuario"
+                placeholder="Usuario"
+                autocomplete="username"
+                required
+            >
+
+            <input
+                type="password"
+                id="contrasenia"
+                placeholder="Contraseña"
+                autocomplete="current-password"
+                required
+            >
+
+            <button
+                type="submit"
+                class="btn btn-primary"
+                id="btnLogin"
+            >
+                Ingresar
+            </button>
+
+            <p id="loginMessage"
+               class="form-message"></p>
+
+        </form>
+
+    </div>
+
+</section>
 
 
 
@@ -286,6 +339,7 @@
 
     </footer>
 
+    <script src="js/api.js"></script>
     <script src="js/script.js"></script>
 
 </body>
