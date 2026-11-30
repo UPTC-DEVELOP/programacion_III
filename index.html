@@ -1,67 +1,462 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AutoTech - Sistema de Gestión para Talleres</title>
-    <link rel="stylesheet" href="css/styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TallerPro | Sistema de Gestión y Servicios Automotrices</title>
+  <meta name="description" content="TallerPro - Mantenimiento, reparación y diagnóstico automotriz con tecnología de vanguardia y personal altamente capacitado.">
+
+  <!--  PESTAÑA DEL NAVEGADOR ===== -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><text y=%2218%22 font-size=%2218%22>🔧</text></svg>">
+
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-    <header>
-        <h1>AutoTech</h1>
-        <p>Transparencia y rapidez para modernizar tu taller.</p>
+  <!-- ENLACE DE ACCESIBILIDAD NO FUNCIONAL -->
+  <a class="skip-link" href="#inicio">Saltar al contenido principal</a>
+
+
+  <header class="header" id="siteHeader">
+    <div class="container header__inner">
+      <a href="#inicio" class="logo">
+        <!-- ICONO -->
+        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+          <path d="M3 13l1.5-4.5A2 2 0 0 1 6.4 7h11.2a2 2 0 0 1 1.9 1.5L21 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <rect x="2.5" y="13" width="19" height="5" rx="1.5" stroke="currentColor" stroke-width="1.6" fill="none"/>
+          <circle cx="6.5" cy="18" r="1.6" fill="currentColor"/>
+          <circle cx="17.5" cy="18" r="1.6" fill="currentColor"/>
+        </svg>
+        <span>Taller<strong>Pro</strong></span>
+      </a>
+
+      <!-- CHEBOX JUNTO AL CSS-->
+      <input type="checkbox" class="nav-toggle-checkbox" id="navToggleCheckbox">
+
+      <nav class="nav" id="nav">
+        <li><a href="Login/Login.html">Facturación</a></li>
         
-        <nav aria-label="Navegación principal">
-            <ul>
-                <li><a href="#inicio">Inicio</a></li>
-                <li><a href="#problemas">Problemas</a></li>
-                <li><a href="#caracteristicas">Características</a></li>
-                <li><a href="#contacto">Contacto</a></li>
-            </ul>
-        </nav>
-    </header>
+        <ul class="nav__list">
+          <li><a href="#inicio">Inicio</a></li>
+          <!-- ENLACES CON FUNCION SIRVEN -->
+          <li><a href="#servicios">Servicios</a></li>
+          <li><a href="#precio">Precios</a></li>
+          <li><a href="#contacto">Contacto</a></li>
+          <a href="crud_empleados/empleados.html" class="boton-usuario">Gestión Empleados</a>
+        </ul>
+      </nav>
 
-    <main>
-        <section id="inicio">
-            <h2>Bienvenido a AutoTech</h2>
-            <p>Plataforma integral para digitalizar la recepción, inventario, órdenes de servicio y facturación de talleres mecánicos.</p>
-        </section>
+      <a href="#contacto" class="btn btn--primary btn--sm header__cta">Agendar cita</a>
+      <!-- ===== BOTON DE LOGIN ===== -->
+      <button type="button" class="btn-login" id="loginOpen">Iniciar sesión</button>
 
-        <section id="problemas">
-            <h2>Problemas comunes en el taller</h2>
+      <!-- MENU NUEVO MOVIL. -->
+
+      <label class="nav__toggle" for="navToggleCheckbox" aria-label="Abrir menú">
+        <span></span><span></span><span></span>
+      </label>
+    </div>
+  </header>
+
+  <main>
+    <!--TITULO Y TEXTO-->
+    <section class="hero" id="inicio">
+      <div class="container hero__grid">
+        <div class="hero__content">
+          <p class="eyebrow">Servicio automotriz de confianza</p>
+          <h1>Tu vehículo, en las mejores manos</h1>
+          <p class="hero__lead">
+            Mantenimiento, reparación y diagnóstico automotriz con tecnología de vanguardia
+            y personal altamente capacitado. Registramos cada servicio, repuesto y hora de
+            trabajo para que tu factura sea siempre clara y transparente.
+          </p>
+
+          <!-- ===== ILUSTRACION CON FUNCION PARA IR A LA SECCION DE CONTACTO ===== -->
+
+          <div class="imagen_fija" aria-hidden="true">
+            <img src="imagen-jpge.jpeg" alt="logo" width="320" height="300">
+          </div>
             
-            <article>
-                <h3>Registros Manuales</h3>
-                <p>Pérdida de fichas de clientes y desorden al recibir los vehículos en el taller.</p>
-            </article>
 
-            <article>
-                <h3>Fuga de Repuestos</h3>
-                <p>Falta de control real en el inventario y de alertas sobre repuestos faltantes.</p>
-            </article>
+          <div class="hero__actions">
+            <a href="#contacto" class="btn btn--primary">Agendar cita</a>
+            <a href="#beneficios" class="btn btn--ghost">Ver beneficios</a>
+          </div>
 
-            <article>
-                <h3>Errores de Facturación</h3>
-                <p>Cálculos manuales imprecisos en la mano de obra y en el valor del IVA.</p>
-            </article>
-        </section>
+          <!-- TEXTO 15 500 ETC  PERO DEJE JAVASCRITP ´PARA QUE MODIFIQUEN ID STALIST  -->
+          <ul class="hero__stats" id="statsList">
+            <li><span class="stat__number" data-target="15">15%</span><span class="stat__label">Ahorro de tiempo</span></li>
+            <li><span class="stat__number" data-target="500">500+</span><span class="stat__label">Servicios registrados</span></li>
+            <li><span class="stat__number" data-target="98">98%</span><span class="stat__label">Historial vehicular</span></li>
+            <li><span class="stat__number" data-target="24">24/7</span><span class="stat__label">Atención personalizada</span></li>
+          </ul>
+        </div>
 
-        <section id="caracteristicas">
-            <h2>Módulos del Sistema</h2>
-            <p>Control total de clientes, vehículos, mecánicos y repuestos en una sola pantalla.</p>
-        </section>
-    </main>
 
-    <aside>
-        <h3>Acceso Rápido</h3>
-        <p>Seleccione su rol asignado para ingresar al panel de control del sistema.</p>
-    </aside>
+         
 
-    <footer>
-        <p>&copy; 2026 AutoTech. Todos los derechos reservados.</p>
-    </footer>
 
-    <script src="js/script.js"></script>
+        <!-- CONTACTO -->
+        <aside class="hero__form contact-card" id="contacto" aria-labelledby="formTitle">
+          <div class="contact-card__intro">
+            <p class="eyebrow eyebrow--light">Contáctanos</p>
+            <h2 id="formTitle">Agenda tu próxima visita</h2>
+            <ul class="contact-card__info">
+              <li>📍 Calle Principal #123, Tunja, Boyacá, Colombia</li>
+              <li>📞 +57 300 000 0000</li>
+              <li>✉️ contacto@tallerpro.com</li>
+              <li>🕒 Lun a Sáb, 8:00 am a 6:00 pm</li>
+            </ul>
+          </div>
+
+
+          <form id="leadForm" method="post" novalidate>
+            <div class="field">
+              <label for="nombre">Nombre completo</label>
+              <input type="text" id="nombre" name="nombre" placeholder="Escribe tu nombre" required>
+              <span class="field__error" id="err-nombre"></span>
+            </div>
+            <div class="field">
+              <label for="correo">Correo electrónico</label>
+              <input type="email" id="correo" name="correo" placeholder="tucorreo@ejemplo.com" required>
+              <span class="field__error" id="err-correo"></span>
+            </div>
+            <div class="field">
+              <label for="telefono">Celular</label>
+              <input type="tel" id="telefono" name="telefono" placeholder="Ej: 3001234567" pattern="[0-9]{7,10}" title="Escribe entre 7 y 10 números" required>
+              <span class="field__error" id="err-telefono"></span>
+            </div>
+            <!-- ===== NUEVO: campo que aparece en tu imagen de referencia pero no estaba en el código ===== -->
+            <div class="field">
+              <label for="servicio">Tipo de servicio</label>
+              <select id="servicio" name="servicio" required>
+                <option value="" disabled selected>Selecciona una opción</option>
+                <option value="mantenimiento">Mantenimiento preventivo</option>
+                <option value="diagnostico">Diagnóstico computarizado</option>
+                <option value="reparacion">Reparación de motor</option>
+                <option value="alineacion">Alineación y balanceo</option>
+              </select>
+              <span class="field__error" id="err-servicio"></span>
+            </div>
+           <div class="field">
+    <label for="fecha_cita">Fecha preferida</label>
+    <input type="date" id="fecha_cita" name="fecha_cita" required>
+    <span class="field__error" id="err-fecha_cita"></span>
+</div>
+
+<div class="field">
+    <label for="hora_cita">Hora preferida</label>
+    <input type="time" id="hora_cita" name="hora_cita" required>
+    <span class="field__error" id="err-hora_cita"></span>
+</div>
+
+<div class="field">
+    <label for="mensaje">¿Qué servicio necesitas?</label>
+    <textarea id="mensaje" name="mensaje" rows="3" placeholder="Cuéntanos brevemente" required></textarea>
+    <span class="field__error" id="err-mensaje"></span>
+</div>
+
+<button type="submit" class="btn btn--primary btn--block">Solicitar cita</button>
+            <p class="form__confirm" id="formConfirm" role="status" aria-live="polite"></p>
+          </form>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===== MENU NUESTRO SERVICIOS ===== -->
+    <section class="services" id="servicios" aria-labelledby="servicesTitle">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">Lo que hacemos</p>
+          <h2 id="servicesTitle">Nuestros servicios</h2>
+          <p>Todo lo que tu vehículo necesita, en un solo lugar.</p>
+        </div>
+        <div class="services__grid">
+          <article class="service-card">
+            <h3>Mantenimiento preventivo</h3>
+            <p>Cambios de aceite, filtros y revisiones periódicas para evitar daños mayores.</p>
+          </article>
+          <article class="service-card">
+            <h3>Diagnóstico computarizado</h3>
+            <p>Escaneo electrónico completo para detectar fallas con precisión.</p>
+          </article>
+          <article class="service-card">
+            <h3>Reparación de motor</h3>
+            <p>Diagnóstico y reparación especializada realizada por técnicos certificados.</p>
+          </article>
+          <article class="service-card">
+            <h3>Alineación y balanceo</h3>
+            <p>Cuidamos la vida útil de tus llantas y la estabilidad de tu vehículo.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- BENEFICIOS FALTA JAVASCRIPT DEJE EL ID=beneficios -->
+    <section class="benefits" id="beneficios" aria-labelledby="benefitsTitle">
+      <div class="container">
+        <div class="benefits__heading">
+          <p class="eyebrow">Una experiencia más sencilla</p>
+          <h2 id="benefitsTitle">Beneficios</h2>
+        </div>
+
+        <div class="benefits__grid">
+          <article class="benefit-card">
+            <span class="benefit-card__number">01</span>
+            <h3>Ahorra tiempo</h3>
+            <p>Agenda tu cita con facilidad y recibe actualizaciones claras sobre el avance del trabajo.</p>
+          </article>
+          <article class="benefit-card">
+            <span class="benefit-card__number">02</span>
+            <h3>Control financiero</h3>
+            <p>Consulta repuestos, mano de obra y costos antes de aprobar cualquier reparación.</p>
+          </article>
+          <article class="benefit-card">
+            <span class="benefit-card__number">03</span>
+            <h3>Historial completo</h3>
+            <p>Conserva la historia de mantenimiento de tu vehículo para tomar mejores decisiones.</p>
+          </article>
+          <article class="benefit-card">
+            <span class="benefit-card__number">04</span>
+            <h3>Atención personalizada</h3>
+            <p>Recibe recomendaciones ajustadas a las necesidades reales de tu vehículo.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== AGREGUE MENU PRECIOS MEJORADO AL ANTERIOR ===== -->
+    <section class="pricing" id="precio" aria-labelledby="pricingTitle">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">Planes</p>
+          <h2 id="pricingTitle">Precios</h2>
+          <p>Elige el plan que mejor se ajuste al cuidado de tu vehículo.</p>
+        </div>
+        <div class="pricing__grid">
+          <article class="price-card">
+            <h3>Básico</h3>
+            <p class="price-card__amount">$80.000<span>/servicio</span></p>
+            <ul>
+              <li>Revisión general</li>
+              <li>Cambio de aceite</li>
+              <li>Chequeo de niveles</li>
+            </ul>
+            <a href="#contacto" class="btn btn--ghost btn--block">Agendar</a>
+          </article>
+          <article class="price-card price-card--featured">
+            <p class="price-card__badge">Más elegido</p>
+            <h3>Estándar</h3>
+            <p class="price-card__amount">$150.000<span>/servicio</span></p>
+            <ul>
+              <li>Todo lo del plan Básico</li>
+              <li>Diagnóstico computarizado</li>
+              <li>Alineación y balanceo</li>
+            </ul>
+            <a href="#contacto" class="btn btn--primary btn--block">Agendar</a>
+          </article>
+          <article class="price-card">
+            <h3>Premium</h3>
+            <p class="price-card__amount">$260.000<span>/servicio</span></p>
+            <ul>
+              <li>Todo lo del plan Estándar</li>
+              <li>Reparación de motor</li>
+              <li>Seguimiento por 30 días</li>
+            </ul>
+            <a href="#contacto" class="btn btn--ghost btn--block">Agendar</a>
+          </article>
+        </div>
+      </div>
+    </section>
+ <!-- ===== AGREGUE  EMPLEADOS ===== -->
+<section class="tq-section tq-light" id="team">
+      <div class="container">
+        <div class="tq-shead tq-shead--center tq-reveal" style="margin-bottom:3rem;">
+          
+          <h2 class="tq-h2"> CONOCE NUESTROS MECANICOS </h2>
+          <p class="tq-lead" style="margin-inline:auto;">El mejor personal capacitado nuestro equipo lleva con Taller Pro mas de 10 años.</p>
+        </div>
+        <div class="tq-team-grid">
+          <article class="tq-mechanic tq-reveal">
+            <div class="tq-mechanic-photo">
+             
+              <img src="imagenes\mecanicoe.jpeg" alt="Retrato de Marcus Delgado, técnico maestro con uniforme de trabajo." width="800" height="800" loading="lazy">
+            </div>
+            <h4>Alejandro Muñoz</h4>
+            <div class="tq-mechanic-role">MECANICO &amp; ELECTRICO</div>
+            <p>se encarga de tus reparaciones de motor de frenos,suspension y sitema electrico deja tu vehiculo como nuevo.</p>
+          </article>
+          <article class="tq-mechanic tq-reveal d1">
+            <div class="tq-mechanic-photo">
+              
+              <img src="imagenes/jefe.jpge.jpeg" alt="Retrato de Rachel Nguyen, asesora de servicio, sonriendo en el taller." width="300" height="300" loading="lazy">
+            </div>
+            <h4>Diana Marquez</h4>
+            <div class="tq-mechanic-role">JEFE DE TALLER </div>
+            <p>Encargada de recibirte y cuidar de tu vehiculo desde que llegas hsta que lo retiras coordina cada servicio te mantiene informado y asegura que todo quede perfecto</p>
+          </article>
+          <article class="tq-mechanic tq-reveal d2">
+            <div class="tq-mechanic-photo">
+             
+              <img src="imagenes/ayudante.jpeg" alt="Retrato de Danny Okafor, técnico de frenos y suspensión con barba, en el taller." width="600" height="600" loading="lazy">
+            </div>
+            <h4>Danny Becerra</h4>
+            <div class="tq-mechanic-role">AYUDANTE </div>
+            <p>Apoya en todas las tareas del equipo aprende y colabora para que todo fluya rapido y este ordenado.</p>
+          </article>
+          <article class="tq-mechanic tq-reveal d3">
+            <div class="tq-mechanic-photo">
+              <span class="tq-mechanic-cert">Diagnostics</span>
+            
+      </div>
+    </section>
+
+
+
+  </main>
+
+  
+<div class="hero__visual" aria-hidden="true">
+  <svg viewBox="0 0 200 200" width="220" height="220">
+    <!-- Fondo del círculo -->
+    <circle cx="100" cy="100" r="96" fill="#e6f0fa" stroke="#2563eb" stroke-width="2"/>
+    <circle cx="100" cy="100" r="70" fill="#ffffff"/>
+    
+    <!-- Carrito -->
+    <g stroke="#2563eb" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M55 120c0-8 6-14 14-14h62c8 0 14 6 14 14v10a6 6 0 0 1-6 6h-8a6 6 0 0 1-6-6v-4H75v4a6 6 0 0 1-6 6h-8a6 6 0 0 1-6-6z"/>
+      <path d="M65 106l8-18a8 8 0 0 1 7-5h40a8 8 0 0 1 7 5l8 18"/>
+    </g>
+    
+    <!-- Ruedas -->
+    <circle cx="75" cy="130" r="7" fill="#1e3a8a"/>
+    <circle cx="125" cy="130" r="7" fill="#1e3a8a"/>
+    
+    <!-- Llave -->
+    <path d="M120 70l10-10m0 10-10-10" stroke="#f97316" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="125" cy="65" r="14" fill="none" stroke="#f97316" stroke-width="4"/>
+  </svg>
+</div>
+
+
+  
+  <!-- LOGOS REDES SOCIALES WP -->
+  <footer class="site-footer">
+    <div class="container footer__grid">
+      <div class="footer__brand">
+        <span class="logo logo--footer">Taller<strong>Pro</strong></span>
+        <p>Tecnología, experiencia y confianza para mantener tu vehículo en las mejores condiciones.</p>
+      </div>
+
+      <div class="footer__contact">
+        <h4>Soporte y ventas</h4>
+        <p>contacto@tallerpro.com</p>
+        <p>+57 300 000 0000</p>
+        <p>Tunja, Boyacá, Colombia</p>
+      </div>
+
+      <!-- ===== LOGOS REDES SOCIALES ===== -->
+      <div class="footer__social">
+        <h4>Síguenos</h4>
+        <div class="social-icons">
+          <a href="#" aria-label="Facebook" class="social-icon">
+            <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="11" fill="currentColor"/><text x="12" y="16" font-size="12" text-anchor="middle" fill="var(--color-primary-dark)">f</text></svg>
+          </a>
+          <a href="#" aria-label="Instagram" class="social-icon">
+            <svg viewBox="0 0 24 24" width="18" height="18"><rect x="1" y="1" width="22" height="22" rx="6" fill="currentColor"/><circle cx="12" cy="12" r="5" fill="none" stroke="var(--color-primary-dark)" stroke-width="2"/><circle cx="18" cy="6" r="1.4" fill="var(--color-primary-dark)"/></svg>
+          </a>
+          <a href="#" aria-label="WhatsApp" class="social-icon">
+            <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M8 16l1-3a5 5 0 1 1 3 2l-4 1z" fill="none" stroke="var(--color-primary-dark)" stroke-width="1.5"/></svg>
+          </a>
+          <a href="#" aria-label="X" class="social-icon">
+            <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M8 8l8 8M16 8l-8 8" stroke="var(--color-primary-dark)" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <p>© 2026 TallerPro. Todos los derechos reservados.</p>
+    </div>
+  </footer>
+
+  <!-- ===== BOTON MODAL DE LOGIN ===== --> 
+  <div class="login-modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle" hidden>
+  <div class="login-modal__card">
+
+    <div class="login-brand">
+      <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#5bb4ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+      </svg>
+      <span class="login-brand__name">Taller<span>Pro</span></span>
+    </div>
+
+    <h2 class="login-modal__title" id="loginTitle">¡Bienvenido!</h2>
+    <p class="login-modal__hint">Selecciona el tipo de usuario para continuar.</p>
+
+    <ul class="role-list">
+      <li>
+        <button type="button" class="role-btn" data-role="cliente">
+          <span class="role-btn__icon role-btn__icon--blue">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="#fff" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"/>
+              <path d="M4 21a8 8 0 0 1 16 0z"/>
+            </svg>
+          </span>
+          <span class="role-btn__text">
+            <strong>Cliente</strong>
+            <small>Gestionar clientes</small>
+          </span>
+          <span class="role-btn__arrow" aria-hidden="true">&rsaquo;</span>
+        </button>
+      </li>
+
+      <li>
+        <button type="button" class="role-btn" data-role="empleado">
+          <span class="role-btn__icon role-btn__icon--green">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="#fff" aria-hidden="true">
+              <path d="M5 13a7 7 0 0 1 14 0z"/>
+              <rect x="3" y="13" width="18" height="2.5" rx="1"/>
+              <path d="M6 22a6 6 0 0 1 12 0z"/>
+            </svg>
+          </span>
+          <span class="role-btn__text">
+            <strong>Empleado</strong>
+            <small>Gestionar empleados</small>
+          </span>
+          <span class="role-btn__arrow" aria-hidden="true">&rsaquo;</span>
+        </button>
+      </li>
+
+      <li>
+        <button type="button" class="role-btn" data-role="administrador">
+          <span class="role-btn__icon role-btn__icon--purple">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </span>
+          <span class="role-btn__text">
+            <strong>Administrador</strong>
+            <small>Gestionar administradores</small>
+          </span>
+          <span class="role-btn__arrow" aria-hidden="true">&rsaquo;</span>
+        </button>
+      </li>
+    </ul>
+
+    <button type="button" class="login-modal__logout" id="loginClose">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+      </svg>
+      Cerrar sesión
+    </button>
+
+  </div>
+</div>
+
+ 
+
+ 
+  <script src="script.js"></script>
 </body>
 </html>

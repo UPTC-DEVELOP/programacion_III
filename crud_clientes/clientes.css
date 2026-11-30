@@ -1,0 +1,144 @@
+/* Estilos Globales */
+html, body {
+  height: 100%;
+  margin: 0;
+  background-color: #f0f4f9;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Estructura Flexbox Principal */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Header Superior con el azul exacto de la captura (#0e2a52) */
+.main-header {
+  background-color: #0e2a52;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Área inferior (Sidebar + Contenido) */
+.main-body {
+  display: flex;
+  flex: 1;
+}
+
+/* Sidebar Lateral Izquierda con el mismo azul exacto (#0e2a52) */
+.sidebar-nav {
+  width: 250px;
+  background-color: #0e2a52;
+  min-height: calc(100vh - 65px);
+  flex-shrink: 0;
+}
+
+/* Links del Sidebar */
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #c2d1e5;
+  text-decoration: none;
+  padding: 12px 18px;
+  font-size: 1.05rem;
+  font-weight: 500;
+  border-radius: 12px;
+  transition: all 0.2s ease;
+}
+
+.sidebar-link:hover {
+  color: #ffffff;
+}
+
+/* Link Activo azul claro vibrante exacto a la imagen (#1e73e8) */
+.sidebar-link.active {
+  background-color: #1e73e8;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Área de Contenido Principal */
+.content-area {
+  flex: 1;
+  background-color: #f0f4f9;
+}
+
+/* Tarjeta contenedora del CRUD */
+.card-crud {
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+  border: 1px solid #e2e8f0;
+}
+
+.crud-title {
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: #0e2a52;
+}
+
+/* Botón Registrar Cliente azul vibrante */
+.btn-registrar {
+  background-color: #1e73e8;
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 10px 22px;
+  border: none;
+}
+
+.btn-registrar:hover {
+  background-color: #1557b0;
+  color: #ffffff;
+}
+
+/* Estilos de la Tabla */
+.table-custom thead th {
+  color: #0e2a52;
+  font-weight: 700;
+  border-bottom: 2px solid #edf2f7;
+  padding: 16px 12px;
+}
+
+.table-custom tbody td {
+  padding: 16px 12px;
+  color: #2d3748;
+  border-bottom: 1px solid #edf2f7;
+  font-size: 0.95rem;
+}
+
+/* Botones de Acción (Editar azul y Eliminar rojo) */
+.btn-action-edit {
+  background-color: #1e73e8;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-action-edit:hover {
+  background-color: #1557b0;
+  color: #ffffff;
+}
+
+.btn-action-delete {
+  background-color: #dc3545;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-action-delete:hover {
+  background-color: #bb2d3b;
+  color: #ffffff;
+}
