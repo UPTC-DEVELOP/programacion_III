@@ -30,7 +30,17 @@ form.addEventListener('submit', async (e) => {
 
   try {
     await Panther.login(inputUsuario.value.trim(), inputPassword.value);
-    window.location.href = destino();
+
+// Página de inicio según el rol (por ahora todos al mismo sitio)
+const paginas = {
+  admin:    '../index.html',
+  empleado: '../index.html',
+  cliente:  '../index.html'
+};
+
+// Si venía de otra página (parámetro "volver"), regresa allí; si no, va a la de su rol
+const vuelve = new URLSearchParams(window.location.search).get('volver');
+window.location.href = vuelve ? destino() : (paginas[Panther.rol()] || destino());
   } catch (error) {
     mensaje.textContent = error.message;
   } finally {

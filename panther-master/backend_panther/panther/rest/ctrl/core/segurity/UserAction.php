@@ -15,7 +15,22 @@ class UserAction implements IRequest
      * @var string
      */
     const LOGIN = "login";
+private static $actual = null;
 
+public static function actual()
+{
+    return self::$actual;
+}
+
+public static function userByKey($keyAPI)
+{
+    $st = Connection::getInstance()->getConnection()->prepare(
+        "SELECT id,user,roles,id_cliente,id_empleado FROM j4user
+         WHERE keyAPI = ? AND dateDelete IS NULL");
+    $st->bindParam(1, $keyAPI);
+    $st->execute();
+    return $st->fetch(PDO::FETCH_ASSOC);
+}
     /**
      * {@inheritdoc}
      * @see IRequest::init()
@@ -109,12 +124,20 @@ class UserAction implements IRequest
             $userLogin = JSONUtil::decodeJSON();
             $userBD = self::authenticate($userLogin->user, $userLogin->password);
             if ($userBD != NULL) {
-                $user = new User();
-                $user->user = $userBD['user'];
-                $user->roles = $userBD['roles'];
-                $user->keyAPI = $userBD['keyAPI'];
-                $bodyAnswer = new ContentBody(OK, ST200, $user);
-                return $bodyAnswer;
+               
+$extra = self::userByKey($userBD['keyAPI']);
+$nombres = [1 => 'admin', 2 => 'user', 3 => 'empleado', 4 => 'cliente'];
+$user = new stdClass();
+$user->user = $userBD['user'];
+$user->roles = (int) $userBD['roles'];
+$user->rol = $nombres[(int) $userBD['roles']] ?? 'user';
+$user->keyAPI = $userBD['keyAPI'];
+$user->id_cliente = $extra['id_cliente'] ?? null;
+$user->id_empleado = $extra['id_empleado'] ?? null;
+$bodyAnswer = new ContentBody(OK, ST200, $user);
+return $bodyAnswer;
+
+
             } else {
                 $bodyAnswer = new ContentBody(FORBIDDEN, ST403, noAutheticate);
                 return $bodyAnswer;
