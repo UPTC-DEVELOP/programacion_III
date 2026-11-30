@@ -2,7 +2,7 @@
 
 class DatabaseMigrations
 {
-    const MIGRATION_VERSION = '2026112906';
+    const MIGRATION_VERSION = '2026112908';
     const LOCK_NAME = 'panther_schema_migrations';
 
     public static function run(PDO $pdo)
@@ -221,6 +221,40 @@ class DatabaseMigrations
                 cantidad INT(11) NOT NULL DEFAULT 0,
                 dateDelete DATETIME DEFAULT NULL,
                 PRIMARY KEY (id)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
+        );
+
+        $pdo->exec(
+            'CREATE TABLE IF NOT EXISTS factura (
+                id INT(11) NOT NULL AUTO_INCREMENT,
+                fecha_creacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                nit_emisor VARCHAR(30) NOT NULL,
+                numero_resolucion VARCHAR(50) NOT NULL,
+                prefijo VARCHAR(20) NOT NULL,
+                consecutivo BIGINT UNSIGNED NOT NULL,
+                fecha_vencimiento DATE DEFAULT NULL,
+                forma_pago VARCHAR(10) NOT NULL,
+                medio_pago VARCHAR(10) NOT NULL,
+                cliente_id INT(11) DEFAULT NULL,
+                servicio_id INT(11) DEFAULT NULL,
+                cliente_nombre VARCHAR(150) NOT NULL,
+                cliente_tipo_doc VARCHAR(20) NOT NULL,
+                cliente_num_doc VARCHAR(50) NOT NULL,
+                cliente_naturaleza VARCHAR(20) NOT NULL,
+                cliente_resp_fiscales VARCHAR(5) NOT NULL,
+                cliente_resp_tributarias VARCHAR(5) NOT NULL,
+                item_codigo VARCHAR(50) NOT NULL,
+                item_descripcion VARCHAR(255) NOT NULL,
+                precio_unitario DECIMAL(12,2) NOT NULL,
+                cantidad DECIMAL(12,3) NOT NULL,
+                tarifa_iva DECIMAL(5,2) NOT NULL,
+                subtotal DECIMAL(12,2) NOT NULL,
+                valor_iva DECIMAL(12,2) NOT NULL,
+                total DECIMAL(12,2) NOT NULL,
+                estado_clarisa VARCHAR(30) NOT NULL,
+                respuesta_clarisa LONGTEXT DEFAULT NULL,
+                PRIMARY KEY (id),
+                UNIQUE KEY uk_factura_prefijo_consecutivo (prefijo, consecutivo)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
         );
 

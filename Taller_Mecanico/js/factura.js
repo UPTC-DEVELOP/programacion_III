@@ -27,7 +27,110 @@ document.addEventListener("DOMContentLoaded", () => {
     calcTotal();
 
     const selectPendiente = g("factura-servicio");
+    const listaFacturas = g("listaFacturas");
     let solicitudesPendientesCache = [];
+
+    function mostrarEstadoFacturacion(mensaje, tipo) {
+        const estado = g("estadoFacturacion");
+        if (!estado) return;
+
+        estado.textContent = mensaje;
+        estado.className = `estado-facturacion ${tipo || ""}`.trim();
+        estado.hidden = !mensaje;
+    }
+
+    function mostrarValorCelda(fila, valor) {
+        const celda = document.createElement("td");
+        celda.textContent = valor == null || valor === "" ? "—" : String(valor);
+        fila.appendChild(celda);
+    }
+
+    function formatearTotal(valor) {
+        const total = Number(valor);
+        return Number.isFinite(total)
+            ? total.toLocaleString("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 })
+            : "—";
+    }
+
+    function etiquetaEstadoFactura(estado) {
+        const estados = {
+            APROBADA: "Aprobada",
+            ERROR: "Revisar",
+            PENDIENTE: "Pendiente",
+            PENDIENTE_POR_REPORTAR: "Pendiente",
+            VERIFICANDO: "En validación"
+        };
+        const codigo = String(estado || "").toUpperCase();
+        return estados[codigo] || (estado ? String(estado).replace(/_/g, " ") : "Sin estado");
+    }
+
+    async function cargarFacturas() {
+        if (!listaFacturas) return;
+
+        listaFacturas.replaceChildren();
+        const filaCarga = document.createElement("tr");
+        mostrarValorCelda(filaCarga, "Cargando facturas...");
+        filaCarga.firstElementChild.colSpan = 6;
+        listaFacturas.appendChild(filaCarga);
+
+        try {
+            const tokenPanther = obtenerTokenPanther();
+            if (!tokenPanther) {
+                throw new Error("Inicia sesión para consultar las facturas.");
+            }
+
+            const respuesta = await fetch(API_URL + "facturas/", {
+                headers: { Authorization: tokenPanther }
+            });
+            const resultado = await respuesta.json().catch(() => ({}));
+            if (!respuesta.ok) {
+                throw new Error(resultado.data || `No se pudieron cargar las facturas (HTTP ${respuesta.status}).`);
+            }
+
+            const facturas = Array.isArray(resultado.data) ? resultado.data : null;
+            if (!facturas) {
+                throw new Error("Panther devolvió una lista de facturas inválida.");
+            }
+
+            listaFacturas.replaceChildren();
+            if (facturas.length === 0) {
+                const filaVacia = document.createElement("tr");
+                mostrarValorCelda(filaVacia, "Todavía no hay facturas creadas.");
+                filaVacia.firstElementChild.colSpan = 6;
+                listaFacturas.appendChild(filaVacia);
+                return;
+            }
+
+            facturas.forEach((factura) => {
+                const fila = document.createElement("tr");
+                const fechaCreacion = factura.fecha_creacion
+                    ? String(factura.fecha_creacion).replace("T", " ").slice(0, 16)
+                    : "—";
+                const folio = `${factura.prefijo || ""}-${factura.consecutivo || ""}`;
+
+                mostrarValorCelda(fila, fechaCreacion);
+                mostrarValorCelda(fila, folio);
+                mostrarValorCelda(fila, factura.cliente_nombre);
+                mostrarValorCelda(fila, factura.cliente_num_doc);
+                mostrarValorCelda(fila, formatearTotal(factura.total));
+
+                const celdaEstado = document.createElement("td");
+                const etiqueta = document.createElement("span");
+                etiqueta.className = `estado-factura estado-${String(factura.estado_clarisa || "pendiente").toLowerCase()}`;
+                etiqueta.textContent = etiquetaEstadoFactura(factura.estado_clarisa);
+                celdaEstado.appendChild(etiqueta);
+                fila.appendChild(celdaEstado);
+                listaFacturas.appendChild(fila);
+            });
+        } catch (error) {
+            listaFacturas.replaceChildren();
+            const filaError = document.createElement("tr");
+            mostrarValorCelda(filaError, error.message);
+            filaError.firstElementChild.colSpan = 6;
+            listaFacturas.appendChild(filaError);
+            throw error;
+        }
+    }
 
     function obtenerTokenPanther() {
         return (
@@ -142,17 +245,25 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     cargarServiciosPendientes();
+    g("btnRecargarFacturas")?.addEventListener("click", () => {
+        cargarFacturas().catch((error) => console.error("Error cargando facturas:", error));
+    });
+    cargarFacturas().catch((error) => console.error("Error cargando facturas:", error));
 
     g("formFactura").addEventListener("submit", async (e) => {
         e.preventDefault();
         const tokenPanther = obtenerTokenPanther();
         const tokenClarisa = obtenerTokenClarisa();
-        if (!tokenPanther || !tokenClarisa) return alert("Faltan tokens en sessionStorage.");
+        if (!tokenPanther || !tokenClarisa) {
+            mostrarEstadoFacturacion("Falta iniciar sesión en Panther o Clarisa.", "error");
+            return;
+        }
 
         const { base, cant, iva, total } = calcTotal();
         const btn = g("btnCrearFactura");
-        const caja = g("cajaRespuesta");
         if (btn) btn.disabled = true;
+        let validacionPendiente = false;
+        mostrarEstadoFacturacion("Enviando factura...", "info");
 
         const idSolicitudSeleccionada = selectPendiente?.value || "";
 
@@ -169,7 +280,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 nombreRazonSocial: g("nombreRazonSocial").value.trim(),
                 tipoIdentificacion: g("tipoIdentificacion").value,
                 numIdentificacion: g("numIdentificacion").value.trim(),
-                naturaleza: g("naturaleza").value
+                naturaleza: g("naturaleza").value,
+                respFiscales: g("responsabilidadesFiscales").value,
+                respTributarias: g("respTributarias").value
             },
             items: [{
                 codigo: g("codigoItem").value.trim(),
@@ -191,7 +304,17 @@ document.addEventListener("DOMContentLoaded", () => {
                 body: JSON.stringify(bodyClarisa)
             });
             const dataC = await resC.json().catch(() => ({}));
-            const okC = resC.ok && dataC.success !== false;
+            const estadoClarisa = String(dataC?.data?.estadoClarisa || "").toUpperCase();
+            const respuestaEnValidacion = Array.isArray(dataC?.data?.errores) &&
+                dataC.data.errores.some((error) =>
+                    error?.codError === "statusDescription" &&
+                    /batch en proceso de validaci[oó]n/i.test(String(error.errorMessage || ""))
+                );
+            validacionPendiente = estadoClarisa === "VERIFICANDO" || respuestaEnValidacion;
+            if (validacionPendiente && btn) {
+                btn.textContent = "Factura en validación";
+            }
+            const okC = resC.ok && dataC.success !== false && !validacionPendiente;
 
             const resP = await fetch(API_URL + "facturas/", {
                 method: "POST",
@@ -207,17 +330,30 @@ document.addEventListener("DOMContentLoaded", () => {
                     cliente_tipo_doc: bodyClarisa.cliente.tipoIdentificacion,
                     cliente_num_doc: bodyClarisa.cliente.numIdentificacion,
                     cliente_naturaleza: bodyClarisa.cliente.naturaleza,
+                    cliente_resp_fiscales: bodyClarisa.cliente.respFiscales,
+                    cliente_resp_tributarias: bodyClarisa.cliente.respTributarias,
                     item_codigo: bodyClarisa.items[0].codigo,
                     item_descripcion: bodyClarisa.items[0].nombreItem,
                     precio_unitario: base,
                     cantidad: cant,
                     tarifa_iva: iva,
                     estado_pago: okC ? "PAGADA" : "PENDIENTE",
-                    estado_clarisa: okC ? "APROBADA" : "ERROR",
+                    estado_clarisa: estadoClarisa || (okC ? "APROBADA" : "ERROR"),
                     respuesta_clarisa: dataC
                 })
             });
             const dataP = await resP.json().catch(() => ({}));
+            if (!resP.ok) {
+                throw new Error(
+                    "Clarisa respondió, pero Panther no pudo guardar el resultado. No vuelvas a emitir esta factura; revisa la respuesta antes de reintentar."
+                );
+            }
+
+            try {
+                await cargarFacturas();
+            } catch (error) {
+                console.error("La factura se guardó, pero no se pudo actualizar la lista:", error);
+            }
 
             if (okC && idSolicitudSeleccionada) {
                 await fetch(`${API_URL}solicitudes_servicio/${idSolicitudSeleccionada}`, {
@@ -230,16 +366,18 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             if (consecutivo) consecutivo.value = String(Number(consecutivo.value) + 1);
-            if (caja) {
-                caja.style.display = "block";
-                caja.textContent = JSON.stringify({ panther: dataP.data, clarisa: dataC }, null, 2);
-            }
-            alert(okC ? "Factura emitida y guardada." : (dataC.textResponse || "Revisar respuesta de Clarisa."));
+            mostrarEstadoFacturacion(
+                validacionPendiente
+                    ? "Factura guardada. Clarisa recibió el lote y la DIAN lo está validando. No la vuelvas a emitir hasta consultar el resultado."
+                    : okC
+                        ? "Factura emitida y guardada."
+                        : (dataC.textResponse || "No se pudo emitir la factura. Revisa los datos e inténtalo nuevamente."),
+                validacionPendiente ? "pendiente" : (okC ? "success" : "error")
+            );
         } catch (err) {
-            if (caja) { caja.style.display = "block"; caja.textContent = err.message; }
-            alert(err.message);
+            mostrarEstadoFacturacion(err.message, "error");
         } finally {
-            if (btn) btn.disabled = false;
+            if (btn && !validacionPendiente) btn.disabled = false;
         }
     });
 });

@@ -12,7 +12,8 @@ class Facturas
         $sql = 'SELECT id, fecha_creacion, nit_emisor, numero_resolucion, prefijo,
                        consecutivo, fecha_vencimiento, forma_pago, medio_pago,
                        cliente_id, servicio_id, cliente_nombre, cliente_tipo_doc,
-                       cliente_num_doc, cliente_naturaleza, item_codigo, item_descripcion,
+                       cliente_num_doc, cliente_naturaleza, cliente_resp_fiscales,
+                       cliente_resp_tributarias, item_codigo, item_descripcion,
                        precio_unitario, cantidad, tarifa_iva, subtotal, valor_iva,
                        total, estado_clarisa, respuesta_clarisa
                 FROM factura';
@@ -59,10 +60,11 @@ class Facturas
                     nit_emisor, numero_resolucion, prefijo, consecutivo,
                     fecha_vencimiento, forma_pago, medio_pago, cliente_id,
                     servicio_id, cliente_nombre, cliente_tipo_doc, cliente_num_doc,
-                    cliente_naturaleza, item_codigo, item_descripcion,
+                    cliente_naturaleza, cliente_resp_fiscales,
+                    cliente_resp_tributarias, item_codigo, item_descripcion,
                     precio_unitario, cantidad, tarifa_iva, subtotal,
                     valor_iva, total, estado_clarisa, respuesta_clarisa
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
             );
 
             $statement->execute(array(
@@ -79,6 +81,8 @@ class Facturas
                 $datos['cliente_tipo_doc'],
                 $datos['cliente_num_doc'],
                 $datos['cliente_naturaleza'],
+                $datos['cliente_resp_fiscales'],
+                $datos['cliente_resp_tributarias'],
                 $datos['item_codigo'],
                 $datos['item_descripcion'],
                 $datos['precio_unitario'],
@@ -152,6 +156,16 @@ class Facturas
             'cliente_tipo_doc' => self::textoOpcional($datos, 'cliente_tipo_doc', 20, 'CC'),
             'cliente_num_doc' => self::textoOpcional($datos, 'cliente_num_doc', 50, '222222222222'),
             'cliente_naturaleza' => self::textoOpcional($datos, 'cliente_naturaleza', 20, 'NATURAL'),
+            'cliente_resp_fiscales' => self::codigoResponsabilidad(
+                $datos,
+                'cliente_resp_fiscales',
+                array('GRC', 'ART', 'RIV', 'RST', 'NOA')
+            ),
+            'cliente_resp_tributarias' => self::codigoResponsabilidad(
+                $datos,
+                'cliente_resp_tributarias',
+                array('IVA', 'INC', 'IEC', 'ZZ')
+            ),
             'item_codigo' => self::textoOpcional($datos, 'item_codigo', 50, 'SRV-01'),
             'item_descripcion' => self::textoOpcional($datos, 'item_descripcion', 255, 'Servicio de Taller'),
             'precio_unitario' => $precioUnitario,
@@ -160,6 +174,23 @@ class Facturas
             'estado_clarisa' => self::textoOpcional($datos, 'estado_clarisa', 30, 'PENDIENTE'),
             'respuesta_clarisa' => $respuestaClarisa
         );
+    }
+
+    private static function codigoResponsabilidad($datos, $campo, $codigosPermitidos)
+    {
+        if (
+            !isset($datos->$campo) ||
+            !is_string($datos->$campo) ||
+            !in_array($datos->$campo, $codigosPermitidos, true)
+        ) {
+            throw new ExcepcionAPI(
+                BAD_REQUEST,
+                ST400,
+                'Selecciona un código válido para ' . str_replace('_', ' ', $campo) . '.'
+            );
+        }
+
+        return $datos->$campo;
     }
 
     private static function calcularTotales($precioUnitario, $cantidad, $tarifaIva)

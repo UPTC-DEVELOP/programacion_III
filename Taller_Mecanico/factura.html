@@ -4,24 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LJA Taller Mecánico - Crear Factura Electrónica</title>
+    <link rel="stylesheet" href="assets/libs/bootstrap-icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="assets/libs/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/main.css?v=responsive-20261129">
     <link rel="stylesheet" href="css/factura.css">
 </head>
 <body>
 
-    <main class="contenedor">
-        <!-- Cabecera con usuario logueado -->
-        <header class="encabezado">
-            <div class="marca-taller">
-                <h1>LJA Taller <span>Mecánico</span></h1>
-                <p class="subtitulo-header">Módulo de Facturación Electrónica DIAN</p>
-            </div>
-            <div class="info-usuario">
-                <span id="lblUsuario" class="badge-usuario">Usuario: ...</span>
-                <button type="button" id="btnCerrarSesion" class="btn-salir">Cerrar sesión</button>
-            </div>
-        </header>
+    <div id="sidebar-component"></div>
+    <div class="main-wrapper">
+        <div id="header-component"></div>
 
-        <form id="formFactura">
+        <main class="contenedor">
+            <form id="formFactura">
             <!-- 1. Datos de Resolución y Documento (Parametrización DIAN bloqueada + datos de factura) -->
             <h2>1. Parámetros DIAN y Datos del Documento</h2>
             <div class="fila-grid">
@@ -91,6 +86,27 @@
                         <option value="JURIDICA">Persona Jurídica</option>
                     </select>
                 </div>
+                <div class="input-group">
+                    <label for="responsabilidadesFiscales">Responsabilidad fiscal</label>
+                    <select id="responsabilidadesFiscales" required>
+                        <option value="" disabled selected>Seleccione responsabilidad...</option>
+                        <option value="GRC">Gran contribuyente</option>
+                        <option value="ART">Autorretenedor</option>
+                        <option value="RIV">Agente de retención de IVA</option>
+                        <option value="RST">Régimen SIMPLE</option>
+                        <option value="NOA">No aplica - Otros</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="respTributarias">Responsabilidad tributaria</label>
+                    <select id="respTributarias" required>
+                        <option value="" disabled selected>Seleccione responsabilidad...</option>
+                        <option value="IVA">Impuesto al valor agregado</option>
+                        <option value="INC">Impuesto Nacional al Consumo</option>
+                        <option value="IEC">IVA + INC</option>
+                        <option value="ZZ">No aplica</option>
+                    </select>
+                </div>
             </div>
 
             <!-- 3. Datos Mínimos del Servicio / Producto del Taller (En blanco para digitar) -->
@@ -132,12 +148,41 @@
             </div>
 
             <button type="submit" id="btnCrearFactura" class="btn-crear">Emitir Factura Electrónica en Clarisa</button>
-        </form>
+            </form>
 
-        <!-- Cuadro donde se mostrará el CUFE y la respuesta JSON de Clarisa -->
-        <pre id="cajaRespuesta" class="caja-respuesta"></pre>
-    </main>
+            <div id="estadoFacturacion" class="estado-facturacion" role="status" aria-live="polite"></div>
 
+            <section class="seccion-facturas" aria-labelledby="tituloFacturas">
+                <div class="encabezado-facturas">
+                    <h2 id="tituloFacturas">Facturas creadas</h2>
+                    <button type="button" id="btnRecargarFacturas" class="btn-recargar-facturas">
+                        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+                        Actualizar
+                    </button>
+                </div>
+                <div class="tabla-facturas-scroll">
+                    <table class="tabla-facturas">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Factura</th>
+                                <th>Cliente</th>
+                                <th>Documento</th>
+                                <th>Total</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="listaFacturas">
+                            <tr><td colspan="6">Cargando facturas...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="js/header_nav.js?v=responsive-20261129"></script>
     <script src="js/factura.js"></script>
 </body>
 </html>
