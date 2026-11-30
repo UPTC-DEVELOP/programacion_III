@@ -69,6 +69,11 @@ try {
     console.error("Error conectando con Clarisa:", errorClariza);
 }
 
+console.log("Sesión Panther guardada:", 
+    sessionStorage.getItem("pantherApiToken") ? "Correctamente" : "No guardada"
+); 
+
+
             window.location.href = formulario.getAttribute("action") || "PanelControlFramework.html";
         } catch (error) {
             console.error("Error al iniciar sesión con Panther:", error);

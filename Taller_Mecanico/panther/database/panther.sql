@@ -163,22 +163,86 @@ ALTER TABLE `person`
   FOREIGN KEY (`document_type_id`) REFERENCES `documenttype` (`id`)
   ON UPDATE CASCADE;
 
-CREATE TABLE `vehiculos` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `placa` varchar(20) NOT NULL,
-  `marca` varchar(60) NOT NULL,
-  `modelo` varchar(60) NOT NULL,
-  `anio` smallint(5) unsigned NOT NULL,
-  `person_id` int(11) NOT NULL,
-  `dateDelete` datetime DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `placa` (`placa`),
-  KEY `person_id` (`person_id`),
-  CONSTRAINT `fk_vehiculo_person` FOREIGN KEY (`person_id`) REFERENCES `person` (`id`)
-    ON UPDATE CASCADE ON DELETE RESTRICT
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
 COMMIT;
 
 INSERT INTO person(name, lastName, phone, document_type_id, identitydocument)
 VALUES ('Nicolás', 'Pinzón', '3419478', 1, '3419478');
+
+
+-- TABLA: PRODUCTOS
+
+
+CREATE TABLE IF NOT EXISTS productos (
+  id int(11) NOT NULL AUTO_INCREMENT,
+  nombre varchar(150) NOT NULL,
+  categoria varchar(100) NOT NULL,
+  imagen varchar(255) DEFAULT NULL,
+  descripcion text DEFAULT NULL,
+  precio decimal(12,2) NOT NULL DEFAULT 0.00,
+  cantidad int(11) NOT NULL DEFAULT 0,
+  dateDelete datetime DEFAULT NULL,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+
+
+-- TABLA: SERVICIOS
+
+
+CREATE TABLE IF NOT EXISTS servicios (
+  id_servicio int(11) NOT NULL AUTO_INCREMENT,
+  nombre varchar(120) NOT NULL,
+  descripcion text NOT NULL,
+  precio decimal(10,2) DEFAULT NULL,
+  estado enum('Activo','Inactivo') NOT NULL DEFAULT 'Activo',
+  PRIMARY KEY (id_servicio),
+  UNIQUE KEY uk_servicio_nombre (nombre)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+
+
+-- TABLA: SOLICITUDES_SERVICIO
+
+
+CREATE TABLE IF NOT EXISTS solicitudes_servicio (
+  id_solicitud int(11) NOT NULL AUTO_INCREMENT,
+  id_cliente int(11) NOT NULL,
+  id_servicio int(11) NOT NULL,
+  descripcion_cliente text DEFAULT NULL,
+  fecha_solicitud datetime NOT NULL DEFAULT current_timestamp(),
+  estado enum('Pendiente','Asignado','En proceso','Terminado','Cancelado') NOT NULL DEFAULT 'Pendiente',
+  PRIMARY KEY (id_solicitud),
+  KEY idx_solicitud_cliente (id_cliente),
+  KEY idx_solicitud_servicio (id_servicio),
+  CONSTRAINT fk_solicitud_cliente
+    FOREIGN KEY (id_cliente) REFERENCES person (id)
+    ON UPDATE CASCADE,
+  CONSTRAINT fk_solicitud_servicio
+    FOREIGN KEY (id_servicio) REFERENCES servicios (id_servicio)
+    ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+
+
+-- TABLA: ASIGNACIONES_SERVICIO
+
+
+CREATE TABLE IF NOT EXISTS asignaciones_servicio (
+  id_asignacion int(11) NOT NULL AUTO_INCREMENT,
+  id_solicitud int(11) NOT NULL,
+  id_tecnico int(11) NOT NULL,
+  fecha_asignacion datetime NOT NULL DEFAULT current_timestamp(),
+  observaciones text DEFAULT NULL,
+  PRIMARY KEY (id_asignacion),
+  UNIQUE KEY uk_asignacion_solicitud (id_solicitud),
+  KEY idx_asignacion_tecnico (id_tecnico),
+  CONSTRAINT fk_asignacion_solicitud
+    FOREIGN KEY (id_solicitud) REFERENCES solicitudes_servicio (id_solicitud)
+    ON UPDATE CASCADE,
+  CONSTRAINT fk_asignacion_tecnico
+    FOREIGN KEY (id_tecnico) REFERENCES tecnicos (id_tecnico)
+    ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+
+

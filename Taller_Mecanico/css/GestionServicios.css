@@ -1,0 +1,451 @@
+
+/* =========================================================
+   LJA MOTORS - GESTIÓN DE SERVICIOS
+   Diseño administrativo basado en producto.css
+   Estilos aislados para esta página.
+   ========================================================= */
+
+:root {
+    --gestion-bg: #f5f7fb;
+    --gestion-card: #ffffff;
+    --gestion-card-soft: #f8fafc;
+    --gestion-blue: #3478f6;
+    --gestion-blue-hover: #2563eb;
+    --gestion-text: #0f172a;
+    --gestion-muted: #64748b;
+    --gestion-border: #e2e8f0;
+    --gestion-radius: 16px;
+    color-scheme: light;
+}
+
+.gestion-container {
+    width: min(1440px, 100%);
+    margin: 0 auto;
+    padding: 35px clamp(18px, 4.5vw, 45px) 25px;
+    color: var(--gestion-text);
+    font-family: var(--bs-body-font-family), 'Inter', sans-serif;
+    box-sizing: border-box;
+}
+
+.gestion-container *,
+.gestion-container *::before,
+.gestion-container *::after {
+    box-sizing: border-box;
+}
+
+/* =========================================================
+   1. ENCABEZADO
+   ========================================================= */
+
+.gestion-container .page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 25px;
+}
+
+.gestion-container .page-heading h2 {
+    margin: 8px 0;
+    color: var(--gestion-text);
+    font-size: clamp(25px, 3vw, 34px);
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.gestion-container .page-heading p {
+    margin: 0;
+    color: var(--gestion-muted);
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+.gestion-container .page-heading h2 span {
+    color: var(--gestion-blue);
+}
+
+/* =========================================================
+   2. TARJETAS DE ESTADÍSTICAS
+   ========================================================= */
+
+.gestion-container .stat-card {
+    min-height: 95px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 17px 19px;
+    background: var(--gestion-card);
+    border: 1px solid var(--gestion-border);
+    border-radius: 13px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .04);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.gestion-container .stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 16px rgba(15, 23, 42, .07);
+}
+
+.gestion-container .stat-card p {
+    margin: 0;
+    color: var(--gestion-muted);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.gestion-container .stat-card h3 {
+    margin: 5px 0 0;
+    color: var(--gestion-text);
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -.5px;
+}
+
+.gestion-container .stat-icon {
+    width: 45px;
+    height: 45px;
+    flex: 0 0 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    font-size: 20px;
+}
+
+.gestion-container .stat-icon.pending {
+    background: #fff7e6;
+    color: #d97706;
+}
+
+.gestion-container .stat-icon.assigned {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.gestion-container .stat-icon.progress {
+    background: #f5f3ff;
+    color: #7c3aed;
+}
+
+.gestion-container .stat-icon.completed {
+    background: #ecfdf5;
+    color: #15803d;
+}
+
+/* =========================================================
+   3. FILTROS Y TABLA
+   ========================================================= */
+
+.gestion-container .filter-card,
+.gestion-container .table-card {
+    min-width: 0;
+    padding: 23px;
+    background: var(--gestion-card);
+    border: 1px solid var(--gestion-border);
+    border-radius: var(--gestion-radius);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .04);
+}
+
+.gestion-container .filter-card {
+    margin-bottom: 18px;
+}
+
+.gestion-container .form-label {
+    margin-bottom: 7px;
+    color: #334155;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.gestion-container .form-control,
+.gestion-container .form-select {
+    min-height: 41px;
+    border: 1px solid var(--gestion-border);
+    border-radius: 8px;
+    color: var(--gestion-text);
+    background-color: #fff;
+    font-size: 12px;
+    box-shadow: none;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.gestion-container .form-control:focus,
+.gestion-container .form-select:focus {
+    border-color: rgba(59, 130, 246, .8);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+}
+
+.gestion-container .table-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.gestion-container .table-heading h5 {
+    margin: 0 0 5px;
+    color: var(--gestion-text);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -.4px;
+}
+
+.gestion-container .table-heading span {
+    color: var(--gestion-muted);
+    font-size: 11px;
+}
+
+/* Tabla */
+
+.gestion-container .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    border-top: 1px solid var(--gestion-border);
+}
+
+.gestion-container .table {
+    width: 100%;
+    min-width: 850px;
+    margin-bottom: 0;
+    border-collapse: collapse;
+}
+
+.gestion-container .table thead th {
+    padding: 14px 15px;
+    background: #f8fafc;
+    color: #64748b;
+    border-bottom: 1px solid var(--gestion-border);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .7px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.gestion-container .table tbody td {
+    padding: 14px 15px;
+    color: #475569;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 11px;
+    vertical-align: middle;
+}
+
+.gestion-container .table tbody tr {
+    transition: background .18s ease;
+}
+
+.gestion-container .table tbody tr:hover {
+    background: rgba(59, 130, 246, .045);
+}
+
+/* =========================================================
+   4. ESTADOS DE SOLICITUD
+   ========================================================= */
+
+.gestion-container .estado-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border: 1px solid transparent;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.gestion-container .estado-Pendiente {
+    background: #fff7e6;
+    color: #936900;
+    border-color: #fde7b0;
+}
+
+.gestion-container .estado-Asignado {
+    background: #eff6ff;
+    color: #245da4;
+    border-color: #dbeafe;
+}
+
+.gestion-container .estado-En-proceso {
+    background: #f5f3ff;
+    color: #6847b3;
+    border-color: #ddd6fe;
+}
+
+.gestion-container .estado-Terminado {
+    background: #ecfdf5;
+    color: #218653;
+    border-color: #bbf7d0;
+}
+
+.gestion-container .estado-Cancelado {
+    background: #fef2f2;
+    color: #b02a37;
+    border-color: #fecaca;
+}
+
+/* =========================================================
+   5. BOTONES DE ACCIÓN
+   ========================================================= */
+
+.gestion-container .btn-accion {
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px 11px;
+    color: #1d4ed8;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.gestion-container .btn-accion:hover {
+    color: #fff;
+    background: var(--gestion-blue);
+    border-color: var(--gestion-blue);
+}
+
+.gestion-container .btn-accion:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, .2);
+    outline-offset: 2px;
+}
+
+/* Botones Bootstrap dentro del módulo */
+
+.gestion-container .btn-primary {
+    background: linear-gradient(135deg, #3478f6, #245bd0);
+    border-color: #397cf1;
+    border-radius: 8px;
+    font-weight: 700;
+}
+
+.gestion-container .btn-primary:hover {
+    background: linear-gradient(135deg, #4388ff, #2563eb);
+    border-color: #2563eb;
+    transform: translateY(-1px);
+}
+
+.gestion-container .btn-secondary {
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+/* =========================================================
+   6. MODALES
+   ========================================================= */
+
+.gestion-container .modal-content {
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--gestion-border);
+    border-radius: 16px;
+    box-shadow: 0 15px 45px rgba(15, 23, 42, .14);
+}
+
+.modal-content {
+    border-radius: 16px;
+}
+
+.gestion-container .modal-header {
+    padding: 18px 22px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--gestion-border);
+}
+
+.gestion-container .modal-title {
+    color: var(--gestion-text);
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.gestion-container .modal-body {
+    padding: 22px;
+    color: #475569;
+    font-size: 12px;
+}
+
+.gestion-container .modal-footer {
+    padding: 15px 22px;
+    background: #f8fafc;
+    border-top: 1px solid var(--gestion-border);
+}
+
+/* =========================================================
+   7. RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 992px) {
+    .gestion-container {
+        padding: 28px 22px 22px;
+    }
+
+    .gestion-container .stat-card {
+        min-height: 85px;
+    }
+}
+
+@media (max-width: 768px) {
+    .gestion-container {
+        padding: 22px 15px;
+    }
+
+    .gestion-container .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .gestion-container .page-heading button {
+        width: 100%;
+    }
+
+    .gestion-container .stat-card {
+        min-height: 75px;
+        padding: 13px 15px;
+    }
+
+    .gestion-container .filter-card,
+    .gestion-container .table-card {
+        padding: 18px;
+    }
+
+    .gestion-container .table-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 480px) {
+    .gestion-container {
+        padding: 18px 12px;
+    }
+
+    .gestion-container .page-heading h2 {
+        font-size: 25px;
+    }
+
+    .gestion-container .stat-card h3 {
+        font-size: 20px;
+    }
+
+    .gestion-container .filter-card,
+    .gestion-container .table-card {
+        padding: 14px;
+        border-radius: 12px;
+    }
+
+    .gestion-container .btn-accion {
+        padding: 6px 8px;
+        font-size: 9px;
+    }
+}
+
+
