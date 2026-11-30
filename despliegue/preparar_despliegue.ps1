@@ -11,8 +11,7 @@ $dist = Join-Path $raiz 'dist\htdocs'
 $backend = Join-Path $raiz 'panther-master\backend_panther\panther\rest'
 $prod = Join-Path $backend 'cxn\LoginMysql.prod.php'
 
-# Se vacía el contenido (no la carpeta) por si dist está abierta en el Explorador
-if (Test-Path (Join-Path $raiz 'dist')) { Get-ChildItem (Join-Path $raiz 'dist') -Force | Remove-Item -Recurse -Force }
+if (Test-Path (Join-Path $raiz 'dist')) { Remove-Item (Join-Path $raiz 'dist') -Recurse -Force }
 New-Item -ItemType Directory -Force $dist | Out-Null
 
 # ---------- Frontend ----------
@@ -31,25 +30,7 @@ Copy-Item (Join-Path $backend '.htaccess') $destinoBackend
 # La plantilla de ejemplo no se publica
 Remove-Item (Join-Path $destinoBackend 'cxn\LoginMysql.prod.example.php')
 
-# Zip para subirlo con el File Manager del hosting y usar "Extract"
-# Se arma a mano con rutas "/" : Compress-Archive de Windows PowerShell 5 usa "\" y
-# el servidor Linux extrae archivos sueltos llamados "Login\Login.html" en vez de carpetas
-$zip = Join-Path $raiz 'dist\tallerpro.zip'
-Add-Type -AssemblyName System.IO.Compression
-Add-Type -AssemblyName System.IO.Compression.FileSystem
-$archivoZip = [System.IO.Compression.ZipFile]::Open($zip, [System.IO.Compression.ZipArchiveMode]::Create)
-try {
-    $base = (Resolve-Path $dist).Path.TrimEnd('\') + '\'
-    Get-ChildItem $dist -Recurse -File -Force | ForEach-Object {
-        $nombre = $_.FullName.Substring($base.Length).Replace('\', '/')
-        [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archivoZip, $_.FullName, $nombre) | Out-Null
-    }
-} finally {
-    $archivoZip.Dispose()
-}
-
 Write-Host "Listo: $dist" -ForegroundColor Green
-Write-Host "Zip:   $zip" -ForegroundColor Green
 if (Test-Path $prod) {
     Write-Host "Se incluyo cxn\LoginMysql.prod.php (datos de MySQL del hosting)." -ForegroundColor Green
 } else {

@@ -7,13 +7,9 @@
 
 // En local (archivo abierto directo, Live Server o XAMPP) se usa el Panther de XAMPP.
 // En producción el backend se publica en el mismo dominio, en /panther/rest.
-const PANTHER_URL = ['', 'localhost', '127.0.0.1'].includes(window.location.hostname)
-  ? 'http://localhost/panther/rest'
-  : window.location.origin + '/panther/rest';
+const PANTHER_URL = window.location.origin + '/panther/rest';
 const PANTHER_CLAVE = 'panther_keyAPI';
 const PANTHER_USUARIO = 'panther_usuario';
-
-
 
 const Panther = {
 
@@ -26,10 +22,6 @@ const Panther = {
 
   usuario() {
     return sessionStorage.getItem(PANTHER_USUARIO) || '';
-  },
-
-  rol() {
-    return sessionStorage.getItem('panther_rol') || '';
   },
 
   // Si no hay sesión, manda al login y luego vuelve a esta página
@@ -47,22 +39,14 @@ const Panther = {
   cerrarSesion() {
     sessionStorage.removeItem(PANTHER_CLAVE);
     sessionStorage.removeItem(PANTHER_USUARIO);
-    sessionStorage.removeItem('panther_rol');
-    sessionStorage.removeItem('panther_id_cliente');
-    sessionStorage.removeItem('panther_id_empleado');
   },
 
   async login(user, password) {
     const json = await this._enviar('POST', 'useraction/login', { user, password }, false);
     sessionStorage.setItem(PANTHER_CLAVE, json.data.keyAPI);
     sessionStorage.setItem(PANTHER_USUARIO, json.data.user);
-    sessionStorage.setItem('panther_rol', json.data.rol || '');
-    sessionStorage.setItem('panther_id_cliente', json.data.id_cliente || '');
-    sessionStorage.setItem('panther_id_empleado', json.data.id_empleado || '');
     return json.data;
   },
-
-
 
   // CRUD genérico: recurso = 'clientes', 'empleados', 'administradores', ...
   listar(recurso)            { return this._enviar('GET', recurso).then((j) => j.data); },

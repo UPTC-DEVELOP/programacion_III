@@ -19,8 +19,7 @@ define("RESOURCES_URL", array(
     'empleados',
     'administradores',
     'autos',
-    'citas',
-    'servicios'
+    'citas'
 ));
 
 /**
