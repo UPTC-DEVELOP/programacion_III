@@ -3,7 +3,7 @@
 -- admin (ADMIN), mecanico (MECANICO), recepcionista (RECEPCIONISTA)
 
 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE `taller_mecanico`;
+USE `olimac-taller_mecanico`;
 
 INSERT IGNORE INTO `j4rol` (`id`, `name`, `description`) VALUES
 (1, 'ADMIN', 'Administrador general del taller mecánico'),

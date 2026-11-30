@@ -10,11 +10,8 @@
 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 SET FOREIGN_KEY_CHECKS = 0;
 
-CREATE DATABASE IF NOT EXISTS `taller_mecanico`
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_unicode_ci;
-
-USE `taller_mecanico`;
+-- La base ya existe en AlwaysData. El nombre debe llevar el prefijo de la cuenta.
+USE `olimac-taller_mecanico`;
 
 -- ============================================================================
 -- 1. MÓDULO CORE / SEGURIDAD PANTHER (j4rol, j4user, person, datosprueba)

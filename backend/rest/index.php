@@ -1,6 +1,29 @@
 <?php
 declare(strict_types=1);
 
+ini_set('display_errors', '0');
+ini_set('display_startup_errors', '0');
+ini_set('html_errors', '0');
+error_reporting(E_ALL);
+
+if (empty($_SERVER['HTTP_AUTHORIZATION'])) {
+    if (!empty($_SERVER['REDIRECT_HTTP_AUTHORIZATION'])) {
+        $_SERVER['HTTP_AUTHORIZATION'] = $_SERVER['REDIRECT_HTTP_AUTHORIZATION'];
+    } elseif (!empty($_SERVER['Authorization'])) {
+        $_SERVER['HTTP_AUTHORIZATION'] = $_SERVER['Authorization'];
+    } elseif (function_exists('apache_request_headers')) {
+        $headersApache = apache_request_headers();
+        if (is_array($headersApache)) {
+            foreach ($headersApache as $nombre => $valor) {
+                if (strcasecmp((string) $nombre, 'Authorization') === 0) {
+                    $_SERVER['HTTP_AUTHORIZATION'] = $valor;
+                    break;
+                }
+            }
+        }
+    }
+}
+
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Max-Age: 1000');
 header('Access-Control-Allow-Headers: Content-Type, Authorization, keyAPI, X-Requested-With, Origin, Accept, Client-Security-Token, Accept-Encoding');
@@ -11,79 +34,43 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
     exit;
 }
 
-/**
- * ============================================================
- * PANTHER FRAMEWORK - INDEX PRINCIPAL DEL BACKEND
- * ============================================================
- * Descripción:
- *   Controlador principal que administra las peticiones REST.
- *   Carga el autoload de Composer, inicializa dependencias,
- *   gestiona excepciones y enruta solicitudes a sus controladores.
- *
- * Caso de Uso:
- *   PANTHER-Seguridad / PANTHER-Business
- *
- * Versión:
- *   Actualización Panther 2025 - PHP 8.4 compatible
- *
- * @author
- *     Josué Nicolás Pinzón Villamil
- * @updated
- *     Actualizado por Proyecto Actualización Panther 2025
- * ============================================================
- */
-
-// ------------------------------------------------------------
-// AUTOLOAD (COMPOSER O RESPALDO NATIVO PSR-4 PARA panther\)
-// ------------------------------------------------------------
 $composerAutoload = __DIR__ . '/../vendor/autoload.php';
 if (is_file($composerAutoload)) {
     require_once $composerAutoload;
-} else {
-    spl_autoload_register(static function (string $class): void {
-        $prefix = 'panther\\';
-        if (!str_starts_with($class, $prefix)) {
-            return;
-        }
-        $relativeClass = substr($class, strlen($prefix));
-        $file = __DIR__ . DIRECTORY_SEPARATOR . str_replace('\\', DIRECTORY_SEPARATOR, $relativeClass) . '.php';
-        if (is_file($file)) {
-            require_once $file;
-        }
-    });
 }
 
+spl_autoload_register(static function (string $class): void {
+    $prefix = 'panther\\';
+    if (!str_starts_with($class, $prefix)) {
+        return;
+    }
+    $relativeClass = substr($class, strlen($prefix));
+    $file = __DIR__ . DIRECTORY_SEPARATOR . str_replace('\\', DIRECTORY_SEPARATOR, $relativeClass) . '.php';
+    if (is_file($file)) {
+        require_once $file;
+    }
+});
 
-// ------------------------------------------------------------
-// CONFIGURACIÓN DEL FORMATO DE RESPUESTA (JSON / XML)
-// ------------------------------------------------------------
 use panther\view\ViewJSON;
 use panther\view\ViewXML;
 use panther\util\FormatType;
-
-$format = $_GET[FormatType::PARAM] ?? FormatType::JSON;
-
-$view = match ($format) {
-    FormatType::XML => new ViewXML(),
-    default         => new ViewJSON(),
-};
-
-// ------------------------------------------------------------
-// MANEJO GLOBAL DE EXCEPCIONES
-// ------------------------------------------------------------
 use panther\util\ContentBody;
 use panther\util\Status;
 use panther\util\MessageUser;
 use panther\util\ExcepcionAPI;
+use panther\util\ResourcesURL;
 
-set_exception_handler(function (Throwable $exception) use ($view): void {
+$view = new ViewJSON();
 
-    // Detectar estado Panther (string) o usar INTERNAL_SERVER_ERROR
+set_exception_handler(static function (Throwable $exception) use (&$view): void {
+    if (!$view instanceof ViewJSON && !$view instanceof ViewXML) {
+        $view = new ViewJSON();
+    }
+
     $state = method_exists($exception, 'getState')
         ? $exception->getState()
         : Status::INTERNAL_SERVER_ERROR;
 
-    // Convertir estado Panther a código HTTP verdadero
     $httpCode = match ($state) {
         Status::BAD_REQUEST            => Status::ST400,
         Status::UNAUTHORIZED           => Status::ST401,
@@ -93,69 +80,91 @@ set_exception_handler(function (Throwable $exception) use ($view): void {
         default                        => Status::ST500,
     };
 
-    // ENVIAR CÓDIGO HTTP REAL
     http_response_code($httpCode);
 
-    // Construir la respuesta JSON estándar Panther
     $bodyAnswer = new ContentBody(
         $state,
         $exception->getCode() ?: $httpCode,
         $exception->getMessage()
     );
 
-    // Imprimir respuesta (JSON o XML según configuración)
     $view->viewPrint($bodyAnswer);
 });
-use panther\util\ResourcesURL;
-// ------------------------------------------------------------
-// PROCESAMIENTO DE LA SOLICITUD REST
-// ------------------------------------------------------------
-if (!isset($_GET['PATH_INFO'])) {
+
+set_error_handler(static function (int $severity, string $mensaje, string $archivo = '', int $linea = 0): bool {
+    throw new ErrorException($mensaje, 0, $severity, $archivo, $linea);
+});
+
+$format = $_GET[FormatType::PARAM] ?? FormatType::JSON;
+$view = match ($format) {
+    FormatType::XML => new ViewXML(),
+    default         => new ViewJSON(),
+};
+
+$pathInfo = '';
+if (isset($_GET['PATH_INFO']) && is_string($_GET['PATH_INFO']) && $_GET['PATH_INFO'] !== '') {
+    $pathInfo = $_GET['PATH_INFO'];
+} elseif (!empty($_SERVER['PATH_INFO']) && is_string($_SERVER['PATH_INFO'])) {
+    $pathInfo = $_SERVER['PATH_INFO'];
+} elseif (!empty($_SERVER['ORIG_PATH_INFO']) && is_string($_SERVER['ORIG_PATH_INFO'])) {
+    $pathInfo = $_SERVER['ORIG_PATH_INFO'];
+} else {
+    $uriPath = parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?: '';
+    $scriptName = (string) ($_SERVER['SCRIPT_NAME'] ?? '');
+    $baseDir = rtrim(str_replace('\\', '/', dirname($scriptName)), '/');
+    $uriPath = str_replace('\\', '/', $uriPath);
+    if ($baseDir !== '' && str_starts_with($uriPath, $baseDir)) {
+        $pathInfo = substr($uriPath, strlen($baseDir));
+    }
+    $pathInfo = preg_replace('#^/index\.php#', '', $pathInfo) ?? $pathInfo;
+}
+
+$pathInfo = trim(str_replace('\\', '/', $pathInfo), '/');
+if ($pathInfo === '') {
     throw new ExcepcionAPI(Status::BAD_REQUEST, Status::ST400, MessageUser::ERROR_URL);
 }
 
-// Obtener los segmentos de la URL
-$request = explode('/', trim($_GET['PATH_INFO'], '/'));
+$request = explode('/', $pathInfo);
 
-// Recurso solicitado
 $resourceRaw = array_shift($request);
-$resource = strtolower($resourceRaw);
+$resource = strtolower((string) $resourceRaw);
 $resourcesExisting = array_map('strtolower', ResourcesURL::RESOURCES);
 
 if (!in_array($resource, $resourcesExisting, true)) {
     throw new ExcepcionAPI(Status::NOT_FOUND, Status::ST404, MessageUser::ERROR_NOT_EXIST);
 }
 
-// Método HTTP
-$method = strtolower($_SERVER['REQUEST_METHOD']);
+$method = strtolower((string) ($_SERVER['REQUEST_METHOD'] ?? 'get'));
 
-// ------------------------------------------------------------
-// INVOCACIÓN DEL CONTROLADOR CORRESPONDIENTE
-// ------------------------------------------------------------
-// ------------------------------------------------------------
-// CONSTRUCCIÓN DINÁMICA DEL NAMESPACE SEGÚN EL MÓDULO
-// ------------------------------------------------------------
-$coreResources = ['users', 'roles', 'login', 'useraction']; // recursos del módulo Seguridad
+$classMap = [
+    'users'       => 'panther\\ctrl\\core\\segurity\\Users',
+    'useraction'  => 'panther\\ctrl\\core\\segurity\\UserAction',
+    'roles'       => 'panther\\ctrl\\core\\segurity\\Roles',
+    'persons'     => 'panther\\ctrl\\business\\Persons',
+    'prueba'      => 'panther\\ctrl\\business\\Prueba',
+    'clientes'    => 'panther\\ctrl\\business\\Clientes',
+    'vehiculos'   => 'panther\\ctrl\\business\\Vehiculos',
+    'proveedores' => 'panther\\ctrl\\business\\Proveedores',
+    'ordenes'     => 'panther\\ctrl\\business\\Ordenes',
+    'empleados'   => 'panther\\ctrl\\business\\Empleados',
+    'repuestos'   => 'panther\\ctrl\\business\\Repuestos',
+    'inventario'  => 'panther\\ctrl\\business\\Inventario',
+    'facturas'    => 'panther\\ctrl\\business\\Facturas',
+];
 
-if (in_array($resource, $coreResources, true)) {
-    $className = 'panther\\ctrl\\core\\segurity\\' . ucfirst($resource);
-} else {
-    $className = 'panther\\ctrl\\business\\' . ucfirst($resource);
-}
+$className = $classMap[$resource]
+    ?? throw new ExcepcionAPI(Status::NOT_FOUND, Status::ST404, MessageUser::ERROR_NOT_EXIST);
 
 if (!class_exists($className)) {
     throw new ExcepcionAPI(Status::NOT_FOUND, Status::ST404, "Clase del recurso '{$className}' no encontrada.");
 }
 
-// Instanciar el recurso
 $controller = new $className();
 
-// Ejecutar el método HTTP (get, post, put, delete)
 if (!method_exists($controller, $method)) {
     throw new ExcepcionAPI(Status::BAD_REQUEST, Status::ST400, MessageUser::ERROR_URL);
 }
 
 $answer = $controller->$method($request);
 
-// Enviar respuesta al cliente
 $view->viewPrint($answer);

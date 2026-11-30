@@ -5,31 +5,10 @@ namespace panther\cxn;
 
 use RuntimeException;
 
-/**
- * ============================================================
- * Clase: LoginMysql
- * ------------------------------------------------------------
- * Gestiona las credenciales y configuración de conexión
- * a la base de datos MySQL según el entorno definido.
- *
- * Compatible con PSR-4 y Composer Autoload.
- *
- * @author
- *     Josué Nicolás Pinzón Villamil
- * @updated
- *     Actualizado por Proyecto Actualización Panther 2025
- * ============================================================
- */
 final class LoginMysql
 {
-    /**
-     * Entorno actual del sistema (dev, test, prod)
-     */
-    private const ENVIRONMENT = 'dev';
+    private static bool $envCargado = false;
 
-    /**
-     * Configuración de conexión para cada entorno
-     */
     private const CONFIG = [
         'dev' => [
             'HOST_NAME' => '127.0.0.1',
@@ -48,35 +27,110 @@ final class LoginMysql
             'CHARSET'   => 'utf8mb4',
         ],
         'prod' => [
-            'HOST_NAME' => 'localhost',
+            'HOST_NAME' => 'mysql-olimac-taller.alwaysdata.net',
             'PORT'      => '3306',
-            'DATA_BASE' => 'panther_prod',
-            'USER'      => 'panther_user',
-            'PASSWORD'  => 'contraseña_segura_aquí',
+            'DATA_BASE' => 'olimac-taller_mecanico',
+            'USER'      => 'olimac-taller',
+            'PASSWORD'  => '',
             'CHARSET'   => 'utf8mb4',
         ],
     ];
 
-    /**
-     * Obtiene la configuración activa según el entorno
-     *
-     * @return array<string,string>
-     * @throws RuntimeException si el entorno es inválido
-     */
-    public static function getConfig(): array
+    private static function cargarEnv(): void
     {
-        $env = self::ENVIRONMENT;
-        return self::CONFIG[$env]
-            ?? throw new RuntimeException("Entorno de ejecución no válido: {$env}");
+        if (self::$envCargado) {
+            return;
+        }
+        self::$envCargado = true;
+
+        $candidatos = [
+            dirname(__DIR__, 3) . DIRECTORY_SEPARATOR . '.env',
+            dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . '.env',
+            dirname(__DIR__) . DIRECTORY_SEPARATOR . '.env',
+        ];
+
+        foreach ($candidatos as $ruta) {
+            if (!is_file($ruta) || !is_readable($ruta)) {
+                continue;
+            }
+            $lineas = file($ruta, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+            if ($lineas === false) {
+                continue;
+            }
+            foreach ($lineas as $linea) {
+                $linea = trim($linea);
+                if ($linea === '' || str_starts_with($linea, '#') || !str_contains($linea, '=')) {
+                    continue;
+                }
+                [$clave, $valor] = explode('=', $linea, 2);
+                $clave = trim($clave);
+                $valor = trim($valor);
+                if ($clave === '') {
+                    continue;
+                }
+                if (
+                    (str_starts_with($valor, '"') && str_ends_with($valor, '"'))
+                    || (str_starts_with($valor, "'") && str_ends_with($valor, "'"))
+                ) {
+                    $valor = substr($valor, 1, -1);
+                }
+                if (getenv($clave) === false) {
+                    putenv($clave . '=' . $valor);
+                    $_ENV[$clave] = $valor;
+                }
+            }
+            break;
+        }
     }
 
-    /**
-     * Retorna una constante específica del entorno actual
-     *
-     * @param string $key
-     * @return string
-     * @throws RuntimeException
-     */
+    private static function env(string $key, ?string $default = null): ?string
+    {
+        self::cargarEnv();
+        $valor = getenv($key);
+        if ($valor === false || $valor === '') {
+            $valor = $_ENV[$key] ?? null;
+        }
+        if ($valor === null || $valor === '') {
+            return $default;
+        }
+        return (string) $valor;
+    }
+
+    private static function detectarEntorno(): string
+    {
+        $forzado = strtolower((string) (self::env('OLIMAC_APP_ENV') ?? self::env('APP_ENV') ?? ''));
+        if (in_array($forzado, ['dev', 'test', 'prod'], true)) {
+            return $forzado;
+        }
+
+        $hostHttp = strtolower((string) ($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? ''));
+        if (
+            $hostHttp !== ''
+            && !str_contains($hostHttp, 'localhost')
+            && !str_contains($hostHttp, '127.0.0.1')
+        ) {
+            return 'prod';
+        }
+
+        return 'dev';
+    }
+
+    public static function getConfig(): array
+    {
+        $env = self::detectarEntorno();
+        $base = self::CONFIG[$env]
+            ?? throw new RuntimeException("Entorno de ejecución no válido: {$env}");
+
+        return [
+            'HOST_NAME' => (string) (self::env('OLIMAC_DB_HOST', $base['HOST_NAME']) ?? $base['HOST_NAME']),
+            'PORT'      => (string) (self::env('OLIMAC_DB_PORT', $base['PORT']) ?? $base['PORT']),
+            'DATA_BASE' => (string) (self::env('OLIMAC_DB_NAME', $base['DATA_BASE']) ?? $base['DATA_BASE']),
+            'USER'      => (string) (self::env('OLIMAC_DB_USER', $base['USER']) ?? $base['USER']),
+            'PASSWORD'  => (string) (self::env('OLIMAC_DB_PASSWORD', $base['PASSWORD']) ?? $base['PASSWORD']),
+            'CHARSET'   => (string) (self::env('OLIMAC_DB_CHARSET', $base['CHARSET']) ?? $base['CHARSET']),
+        ];
+    }
+
     public static function get(string $key): string
     {
         $config = self::getConfig();

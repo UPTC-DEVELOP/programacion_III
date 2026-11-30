@@ -1,10 +1,21 @@
-RewriteEngine on
+RewriteEngine On
+
+# Preflight CORS
 RewriteCond %{REQUEST_METHOD} OPTIONS
 RewriteRule ^(.*)$ blank.php [QSA,L]
+
+# Propagar Authorization en CGI/FastCGI (AlwaysData / Apache Linux)
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+
 Header set Access-Control-Allow-Origin "*"
 Header always set Access-Control-Max-Age "1000"
 Header always set Access-Control-Allow-Headers "Content-Type, Authorization, keyAPI, X-Requested-With, Origin, Accept, Client-Security-Token, Accept-Encoding"
 Header always set Access-Control-Allow-Methods "POST, GET, OPTIONS, DELETE, PUT"
+
+# URLs limpias → index.php?PATH_INFO=...
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^(.*)$ index.php?PATH_INFO=$1 [L,QSA]

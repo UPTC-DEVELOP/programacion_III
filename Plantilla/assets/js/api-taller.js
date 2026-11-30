@@ -1,12 +1,14 @@
 (function (global) {
   var loc = global.location || {};
   var protocolo = String(loc.protocol || "");
-  var host = String(loc.hostname || "");
+  var host = String(loc.hostname || "").toLowerCase();
   var puerto = String(loc.port || "");
   var pathname = String(loc.pathname || "");
+  var origin = String(loc.origin || (protocolo + "//" + host + (puerto ? ":" + puerto : "")));
 
   var esArchivoLocal = protocolo === "file:";
   var esHostLocal = host === "127.0.0.1" || host === "localhost" || host === "::1";
+  var esRemoto = !esArchivoLocal && !esHostLocal;
   var puertosDev = { "5500": true, "5501": true, "5502": true, "5173": true, "3000": true, "4173": true };
   var esLiveServer = esHostLocal && Boolean(puertosDev[puerto]);
   var esApacheTaller = !esArchivoLocal && pathname.indexOf("/taller/") !== -1;
@@ -24,28 +26,60 @@
     return salida;
   }
 
-  var candidatosApi = [];
-  candidatosApi.push("http://localhost/taller/backend/rest");
-  candidatosApi.push("http://127.0.0.1/taller/backend/rest");
-  candidatosApi.push("http://localhost/taller/backend/rest/index.php");
-  candidatosApi.push("http://127.0.0.1/taller/backend/rest/index.php");
-
-  if (esApacheTaller && !esLiveServer) {
-    candidatosApi.unshift("../backend/rest");
-    candidatosApi.push("../backend/rest/index.php");
+  function esUrlLocalhost(base) {
+    return /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?\b/i.test(String(base || ""));
   }
 
-  if (esArchivoLocal || esLiveServer) {
-    candidatosApi = [
-      "http://localhost/taller/backend/rest",
-      "http://127.0.0.1/taller/backend/rest",
-      "http://localhost/taller/backend/rest/index.php",
-      "http://127.0.0.1/taller/backend/rest/index.php"
-    ];
+  function previewRespuesta(texto) {
+    var limpio = String(texto || "").replace(/\s+/g, " ").trim();
+    if (limpio.length <= 150) {
+      return limpio;
+    }
+    return limpio.slice(0, 150) + "…";
   }
 
-  candidatosApi = deduplicar(candidatosApi);
-  var API_TALLER_BASE = candidatosApi[0] || "http://localhost/taller/backend/rest";
+  function construirCandidatosApi() {
+    var lista = [];
+
+    if (esRemoto) {
+      // Preferir index.php?PATH_INFO= en hosts Linux (AlwaysData) donde el rewrite falla.
+      lista.push("../backend/rest/index.php");
+      lista.push("../backend/rest");
+      if (origin) {
+        lista.push(origin + "/backend/rest/index.php");
+        lista.push(origin + "/backend/rest");
+        if (pathname.indexOf("/taller/") !== -1) {
+          lista.push(origin + "/taller/backend/rest/index.php");
+          lista.push(origin + "/taller/backend/rest");
+        }
+      }
+      return deduplicar(lista).filter(function (base) {
+        return !esUrlLocalhost(base);
+      });
+    }
+
+    if (esArchivoLocal || esLiveServer) {
+      return [
+        "http://localhost/taller/backend/rest",
+        "http://127.0.0.1/taller/backend/rest",
+        "http://localhost/taller/backend/rest/index.php",
+        "http://127.0.0.1/taller/backend/rest/index.php"
+      ];
+    }
+
+    if (esApacheTaller) {
+      lista.push("../backend/rest");
+      lista.push("../backend/rest/index.php");
+    }
+    lista.push("http://localhost/taller/backend/rest");
+    lista.push("http://127.0.0.1/taller/backend/rest");
+    lista.push("http://localhost/taller/backend/rest/index.php");
+    lista.push("http://127.0.0.1/taller/backend/rest/index.php");
+    return deduplicar(lista);
+  }
+
+  var candidatosApi = construirCandidatosApi();
+  var API_TALLER_BASE = candidatosApi[0] || "../backend/rest";
 
   function construirUrlConBase(base, ruta) {
     var limpia = String(ruta || "").replace(/^\/+/, "");
@@ -61,6 +95,11 @@
 
   async function pantherFetch(ruta, opciones) {
     var intentos = deduplicar([API_TALLER_BASE].concat(candidatosApi));
+    if (esRemoto) {
+      intentos = intentos.filter(function (base) {
+        return !esUrlLocalhost(base);
+      });
+    }
     var ultimoError = null;
     var detalleIntentos = [];
 
@@ -77,6 +116,7 @@
 
         var texto = await respuesta.text();
         var recortado = texto.trim();
+        var preview = previewRespuesta(recortado);
 
         var parecePhpCrudo = recortado.indexOf("<?php") === 0;
         var pareceHtml = recortado.indexOf("<") === 0;
@@ -90,8 +130,15 @@
           }
         }
 
-        if (parecePhpCrudo || (pareceHtml && json === null)) {
-          detalleIntentos.push(url + " -> respuesta no JSON");
+        if (parecePhpCrudo || pareceHtml || json === null) {
+          var detalle =
+            url +
+            " -> respuesta no JSON" +
+            (preview ? (" | preview: " + preview) : "");
+          detalleIntentos.push(detalle);
+          if (typeof console !== "undefined" && console.warn) {
+            console.warn("[api-taller]", detalle);
+          }
           ultimoError = new Error("El servidor en " + base + " no devolvió JSON válido.");
           continue;
         }
@@ -113,7 +160,9 @@
 
     var mensaje =
       "No fue posible conectar con el servidor del taller. " +
-      "Abre la página desde http://localhost/taller/Plantilla/ e inicia Apache en XAMPP. " +
+      (esRemoto
+        ? "Revisa que /backend/rest responda JSON en el dominio remoto. "
+        : "Abre la página desde http://localhost/taller/Plantilla/ e inicia Apache en XAMPP. ") +
       (detalleIntentos.length ? ("Intentos: " + detalleIntentos.join(" | ")) : "");
 
     var errorConexion = new Error(mensaje);

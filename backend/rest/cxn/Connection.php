@@ -134,7 +134,7 @@ class Connection
                 self::$pdo = new PDO($dsn, $config['USER'], $config['PASSWORD'], $options);
             } catch (PDOException $e) {
                 // Captura de error al crear la conexión
-               throw new ExcepcionApi(
+                throw new ExcepcionApi(
                     Status::INTERNAL_SERVER_ERROR,
                     Status::ST500,
                     "Error PDO al inicializar la conexión: " . $e->getMessage()
