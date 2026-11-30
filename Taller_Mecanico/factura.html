@@ -25,7 +25,12 @@
             <!-- 1. Datos de Resolución y Documento (Parametrización DIAN bloqueada + datos de factura) -->
             <h2>1. Parámetros DIAN y Datos del Documento</h2>
             <div class="fila-grid">
-                <div class="mb-3"><label for="factura-servicio" class="form-label fw-bold">1. Seleccionar Servicio a Facturar</label><select class="form-select" id="factura-servicio" required><option value="">Cargando servicios pendientes...</option></select></div>
+                <div class="input-group">
+                    <label for="factura-servicio">Servicio Pendiente a Facturar</label>
+                    <select id="factura-servicio" required>
+                        <option value="">Cargando servicios pendientes...</option>
+                    </select>
+                </div>
                 <div class="input-group">
                     <label for="nit">NIT Emisor (Fijo DIAN)</label>
                     <input type="text" id="nit" value="12345" disabled>

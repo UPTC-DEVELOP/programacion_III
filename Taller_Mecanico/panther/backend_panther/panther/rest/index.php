@@ -20,7 +20,7 @@ require_once __DIR__ . '/ctrl/business/Productos.php';
 require_once __DIR__ . '/ctrl/business/Servicios.php';
 require_once __DIR__ . '/ctrl/business/Vehiculos.php';
 require_once __DIR__ . '/ctrl/business/Facturas.php';
-
+require_once __DIR__ . '/ctrl/business/SolicitudesServicio.php';        
 require_once __DIR__ . '/ctrl/business/Locations.php';
 
 require_once __DIR__ . '/view/ViewAPI.php';

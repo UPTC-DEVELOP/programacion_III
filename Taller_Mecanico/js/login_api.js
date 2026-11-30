@@ -44,35 +44,47 @@ document.addEventListener("DOMContentLoaded", () => {
 
             sessionStorage.setItem("pantherApiToken", resultado.data.keyAPI);
             sessionStorage.setItem("pantherUser", resultado.data.user);
+            localStorage.setItem("pantherApiToken", resultado.data.keyAPI);
+            localStorage.setItem("pantherUser", resultado.data.user);
 
             // 2. AUTENTICACIÓN CON CLARISA
-try {
-    const respuestaClariza = await fetch(
-        "https://pru.clarisacloud.com:8443/seguridad/rest/api/v1/login/", 
-        {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                // Aquí debes poner el correo y clave que les dieron en la Unidad 3 para Clarisa
-                email: "Demo_api", 
-                password: "12345678" 
-            })
-        }
-    );
+            try {
+                const respuestaClariza = await fetch(
+                    "https://pru.clarisacloud.com:8443/seguridad/rest/api/v1/login/",
+                    {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            usuario: "Demo_api",
+                            contrasenia: "12345678"
+                        })
+                    }
+                );
 
-    if (respuestaClariza.ok) {
-        const datosClariza = await respuestaClariza.json();
-        // Guardamos el token legal para usarlo en la pantalla de facturación
-        sessionStorage.setItem("clarisa_token", datosClariza.data.token);
-    }
-} catch (errorClariza) {
-    console.error("Error conectando con Clarisa:", errorClariza);
-}
+                const datosClariza = await respuestaClariza.json().catch(() => ({}));
+                const tokenClarisa =
+                    datosClariza?.data?.token ||
+                    datosClariza?.token ||
+                    datosClariza?.data?.access_token ||
+                    datosClariza?.access_token ||
+                    "";
 
-console.log("Sesión Panther guardada:", 
-    sessionStorage.getItem("pantherApiToken") ? "Correctamente" : "No guardada"
-); 
+                if (respuestaClariza.ok && tokenClarisa) {
+                    sessionStorage.setItem("clarisa_token", tokenClarisa);
+                    localStorage.setItem("clarisa_token", tokenClarisa);
+                } else {
+                    console.warn("Clarisa no devolvió token en el login:", datosClariza);
+                }
+            } catch (errorClariza) {
+                console.error("Error conectando con Clarisa:", errorClariza);
+            }
 
+            console.log(
+                "Sesión Panther guardada:",
+                sessionStorage.getItem("pantherApiToken") ? "Correctamente" : "No guardada",
+                "| Clarisa:",
+                sessionStorage.getItem("clarisa_token") ? "Correctamente" : "No guardada"
+            );
 
             window.location.href = formulario.getAttribute("action") || "PanelControlFramework.html";
         } catch (error) {

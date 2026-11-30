@@ -26,16 +26,135 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     calcTotal();
 
+    const selectPendiente = g("factura-servicio");
+    let solicitudesPendientesCache = [];
+
+    function obtenerTokenPanther() {
+        return (
+            sessionStorage.getItem("pantherApiToken") ||
+            sessionStorage.getItem("keyAPI") ||
+            localStorage.getItem("pantherApiToken") ||
+            localStorage.getItem("keyAPI") ||
+            ""
+        ).trim();
+    }
+
+    function obtenerTokenClarisa() {
+        return (
+            sessionStorage.getItem("clarisa_token") ||
+            localStorage.getItem("clarisa_token") ||
+            ""
+        ).trim();
+    }
+
+    async function cargarDatosCliente(idCliente) {
+        if (!idCliente) return;
+        const tokenPanther = obtenerTokenPanther();
+
+        try {
+            const headers = { "Content-Type": "application/json" };
+            if (tokenPanther) headers.Authorization = tokenPanther;
+
+            const res = await fetch(`${API_URL}persons/${idCliente}`, { headers });
+            const texto = await res.text();
+            const json = texto ? JSON.parse(texto) : {};
+            const per = Array.isArray(json.data) ? json.data[0] : (json.data || json);
+            if (!per || typeof per !== "object") return;
+
+            const nombreCompleto = [per.name, per.lastName]
+                .map((v) => (v ? String(v).trim() : ""))
+                .filter(Boolean)
+                .join(" ");
+
+            if (g("nombreRazonSocial") && nombreCompleto) {
+                g("nombreRazonSocial").value = nombreCompleto;
+            }
+
+            if (g("numIdentificacion") && per.identitydocument != null && String(per.identitydocument).trim() !== "") {
+                g("numIdentificacion").value = String(per.identitydocument).trim();
+            }
+
+            if (g("tipoIdentificacion") && per.document_type_id != null) {
+                const docTypeMap = { 1: "CC", 2: "NI", 3: "CE" };
+                const tipoVal = docTypeMap[Number(per.document_type_id)] || String(per.document_type_id);
+                const existeTipo = Array.from(g("tipoIdentificacion").options).some((o) => o.value === tipoVal);
+                if (existeTipo) g("tipoIdentificacion").value = tipoVal;
+            }
+        } catch (err) {
+            console.warn("No se pudieron cargar los datos del cliente:", err);
+        }
+    }
+
+    async function cargarServiciosPendientes() {
+        if (!selectPendiente) return;
+
+        selectPendiente.innerHTML = `<option value="">Cargando servicios pendientes...</option>`;
+
+        try {
+            const tokenPanther = obtenerTokenPanther();
+            const headers = {};
+            if (tokenPanther) headers.Authorization = tokenPanther;
+
+            const res = await fetch(API_URL + "solicitudes_servicio/", { headers });
+            const texto = await res.text();
+            const json = texto ? JSON.parse(texto) : {};
+            const lista = Array.isArray(json) ? json : (Array.isArray(json.data) ? json.data : []);
+
+            solicitudesPendientesCache = lista.filter(
+                (s) => String(s.estado || "").trim().toLowerCase() === "pendiente"
+            );
+
+            if (solicitudesPendientesCache.length === 0) {
+                selectPendiente.innerHTML = `<option value="">No hay servicios en estado Pendiente</option>`;
+                return;
+            }
+
+            selectPendiente.innerHTML = `<option value="">-- Selecciona un servicio pendiente --</option>`;
+            solicitudesPendientesCache.forEach((sol) => {
+                const idSol = sol.id_solicitud;
+                const desc = sol.descripcion_cliente || `Servicio #${sol.id_servicio ?? ""}`;
+                const costo = sol.costo_estimado ? ` - $${Number(sol.costo_estimado).toLocaleString("es-CO")}` : "";
+                const opt = document.createElement("option");
+                opt.value = idSol;
+                opt.textContent = `Solicitud #${idSol} - ${desc}${costo}`;
+                selectPendiente.appendChild(opt);
+            });
+        } catch (err) {
+            console.error("Error cargando solicitudes pendientes:", err);
+            selectPendiente.innerHTML = `<option value="">Error al cargar solicitudes pendientes</option>`;
+        }
+    }
+
+    selectPendiente?.addEventListener("change", () => {
+        const sol = solicitudesPendientesCache.find(
+            (s) => String(s.id_solicitud) === String(selectPendiente.value)
+        );
+        if (!sol) return;
+
+        if (g("codigoItem")) g("codigoItem").value = `SOL-${sol.id_solicitud}`;
+        if (g("nombreItem")) g("nombreItem").value = sol.descripcion_cliente || `Servicio #${sol.id_servicio ?? sol.id_solicitud}`;
+        if (g("precioBaseUnitario") && sol.costo_estimado != null) {
+            g("precioBaseUnitario").value = Number(sol.costo_estimado);
+        }
+        calcTotal();
+
+        if (sol.id_cliente) cargarDatosCliente(sol.id_cliente);
+    });
+
+    cargarServiciosPendientes();
+
     g("formFactura").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const tokenPanther = sessionStorage.getItem("pantherApiToken");
-        const tokenClarisa = sessionStorage.getItem("clarisa_token");
+        const tokenPanther = obtenerTokenPanther();
+        const tokenClarisa = obtenerTokenClarisa();
         if (!tokenPanther || !tokenClarisa) return alert("Faltan tokens en sessionStorage.");
 
         const { base, cant, iva, total } = calcTotal();
         const btn = g("btnCrearFactura");
         const caja = g("cajaRespuesta");
         if (btn) btn.disabled = true;
+
+        const idSolicitudSeleccionada = selectPendiente?.value || "";
 
         const bodyClarisa = {
             nit: g("nit").value.trim(),
@@ -93,11 +212,22 @@ document.addEventListener("DOMContentLoaded", () => {
                     precio_unitario: base,
                     cantidad: cant,
                     tarifa_iva: iva,
+                    estado_pago: okC ? "PAGADA" : "PENDIENTE",
                     estado_clarisa: okC ? "APROBADA" : "ERROR",
                     respuesta_clarisa: dataC
                 })
             });
             const dataP = await resP.json().catch(() => ({}));
+
+            if (okC && idSolicitudSeleccionada) {
+                await fetch(`${API_URL}solicitudes_servicio/${idSolicitudSeleccionada}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json", Authorization: tokenPanther },
+                    body: JSON.stringify({ estado: "Terminado" })
+                }).catch((err) => console.warn("No se pudo actualizar el estado de la solicitud:", err));
+
+                await cargarServiciosPendientes();
+            }
 
             if (consecutivo) consecutivo.value = String(Number(consecutivo.value) + 1);
             if (caja) {
