@@ -672,6 +672,35 @@ document.addEventListener("DOMContentLoaded", () => {
     return;
   }
 
+  // Todos los modulos comparten el mismo contenedor administrativo. Esta
+  // limpieza en fase de captura evita que dos secciones queden visibles
+  // cuando cada modulo procesa su propio enlace de menu.
+  const seccionesSistema = [
+    "dashboard",
+    "clientes",
+    "vehiculos",
+    "servicios-sistema",
+    "empleados",
+    "repuestos",
+    "facturacion",
+    "solicitudes"
+  ];
+
+  document.querySelectorAll(".menu-sistema a").forEach((enlace) => {
+    enlace.addEventListener(
+      "click",
+      () => {
+        seccionesSistema.forEach((id) => {
+          const seccion = document.getElementById(id);
+          if (seccion) {
+            seccion.hidden = true;
+          }
+        });
+      },
+      true
+    );
+  });
+
   function ocultarSecciones() {
     dashboard.hidden = true;
     clientes.hidden = true;

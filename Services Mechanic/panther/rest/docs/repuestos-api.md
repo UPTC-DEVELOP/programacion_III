@@ -109,25 +109,26 @@ DELETE {baseUrl}/spareparts/0001
 ```
 
 Con `false` se responde `200`, `eliminado: false` y el registro se conserva.
-Con `true`, la version actual responde `409` y `eliminado: false` porque todavia
-no existe en el esquema versionado una tabla de Servicios ni una relacion que
-permita comprobar asociaciones. No se ejecuta ninguna sentencia `DELETE`.
+Con `true`, se consulta `servicio_repuestos`: si no hay asociaciones, responde
+`200` y elimina el repuesto; si existen asociaciones, responde `409` y conserva
+el registro.
 
 ```json
 {
-  "state": "CONFLICT",
-  "code": 409,
+  "state": "OK",
+  "code": 200,
   "data": {
     "idRepuesto": "0001",
-    "eliminado": false,
-    "mensaje": "Eliminacion bloqueada: falta definir la relacion con servicios."
+    "eliminado": true,
+    "mensaje": "Repuesto eliminado exitosamente."
   }
 }
 ```
 
-Para habilitar la eliminacion se requiere definir la tabla de servicios o su
-tabla puente, agregar una clave foranea hacia `repuestos.id_repuesto` y documentar
-la consulta exacta que comprueba asociaciones antes de borrar por ID.
+Cuando existe una fila asociada en `servicio_repuestos`, la respuesta es `409`
+con un mensaje indicando que el repuesto está utilizado por un servicio. La
+clave foranea `fk_servicio_repuestos_repuesto` permanece activa con
+`ON DELETE RESTRICT`.
 
 ## Instalacion incremental
 

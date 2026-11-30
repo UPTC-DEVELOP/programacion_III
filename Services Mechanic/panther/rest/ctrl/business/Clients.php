@@ -182,8 +182,9 @@ class Clients extends Request
     }
 
     /**
-     * Valida la solicitud de eliminacion, pero no elimina mientras no existan
-     * las tablas que permiten comprobar autos, servicios y facturas asociados.
+     * Elimina un cliente solamente cuando no tiene vehiculos ni servicios
+     * asociados. Las relaciones existentes en el esquema permanecen bajo
+     * ON DELETE RESTRICT.
      */
     public function delete($request)
     {
@@ -195,21 +196,58 @@ class Clients extends Request
             throw new ExcepcionAPI(BAD_REQUEST, ST400, 'La eliminacion requiere confirmacion explicita con el valor true.');
         }
 
-        try {
-            $pdo = Connection::getInstance()->getConnection();
+        $pdo = Connection::getInstance()->getConnection();
 
-            if (! $this->clientExists($pdo, $id)) {
+        try {
+            $pdo->beginTransaction();
+
+            $statement = $pdo->prepare(LOCK_CLIENT_BY_ID);
+            $statement->bindValue(1, $id, PDO::PARAM_INT);
+            $statement->execute();
+
+            if ($statement->fetch(PDO::FETCH_ASSOC) === false) {
                 throw new ExcepcionAPI(NOT_FOUND, ST404, 'El cliente indicado no existe.');
             }
-        } catch (PDOException $exception) {
-            $this->throwDatabaseException($exception, 'No fue posible verificar el cliente.');
-        }
 
-        throw new ExcepcionAPI(
-            CONFLICT,
-            ST409,
-            'Eliminacion deshabilitada: falta integrar la comprobacion de autos, servicios y facturas asociados.'
-        );
+            $statement = $pdo->prepare(SELECT_CLIENT_DEPENDENCIES);
+            $statement->bindValue(1, $id, PDO::PARAM_INT);
+            $statement->execute();
+            $dependencies = $statement->fetch(PDO::FETCH_ASSOC);
+
+            if ($dependencies === false) {
+                throw new ExcepcionAPI(NOT_FOUND, ST404, 'El cliente indicado no existe.');
+            }
+
+            if ((int) $dependencies['vehiculos'] > 0) {
+                throw new ExcepcionAPI(CONFLICT, ST409, 'No se puede eliminar: el cliente tiene vehiculos asociados.');
+            }
+
+            if ((int) $dependencies['servicios'] > 0) {
+                throw new ExcepcionAPI(CONFLICT, ST409, 'No se puede eliminar: el cliente tiene servicios asociados.');
+            }
+
+            $statement = $pdo->prepare(DELETE_CLIENT);
+            $statement->bindValue(1, $id, PDO::PARAM_INT);
+            $statement->execute();
+            $pdo->commit();
+
+            return new ContentBody(OK, ST200, array(
+                'message' => 'Cliente eliminado exitosamente.',
+                'idCliente' => $this->publicIdentifier($id)
+            ));
+        } catch (ExcepcionAPI $exception) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            throw $exception;
+        } catch (PDOException $exception) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            $this->throwDatabaseException($exception, 'No fue posible eliminar el cliente.');
+        }
     }
 
     /**
@@ -380,6 +418,10 @@ class Clients extends Request
 
         if ($driverCode === 1062) {
             throw new ExcepcionAPI(CONFLICT, ST409, 'Ya existe un cliente con la cedula indicada.');
+        }
+
+        if ($driverCode === 1451) {
+            throw new ExcepcionAPI(CONFLICT, ST409, 'No se puede eliminar: el cliente tiene registros asociados.');
         }
 
         if ($driverCode === 3819 || $driverCode === 4025) {

@@ -129,20 +129,22 @@ DELETE {baseUrl}/clients/0001
 }
 ```
 
-En esta etapa el endpoint valida autenticacion, ID, confirmacion y existencia,
-pero siempre bloquea la eliminacion de un cliente existente con `409`:
+El endpoint valida autenticacion, ID, confirmacion y existencia. La eliminacion
+se permite cuando el cliente no tiene vehiculos ni servicios asociados:
 
 ```json
 {
-  "state": "CONFLICT",
-  "code": 409,
-  "data": "Eliminacion deshabilitada: falta integrar la comprobacion de autos, servicios y facturas asociados."
+  "state": "OK",
+  "code": 200,
+  "data": {
+    "message": "Cliente eliminado exitosamente.",
+    "idCliente": "0001"
+  }
 }
 ```
 
-No hay una sentencia `DELETE` ni se llama al borrado generico de `Request.php`.
-Cuando existan las tablas relacionadas, se deben consultar las tres relaciones
-y mantener claves foraneas `ON DELETE RESTRICT` antes de habilitar el borrado.
+Si existen vehiculos o servicios asociados, responde `409 Conflict` y conserva
+el registro. Las claves foraneas permanecen con `ON DELETE RESTRICT`.
 
 ## Reglas de validacion
 

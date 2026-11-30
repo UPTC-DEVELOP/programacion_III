@@ -26,6 +26,11 @@ define(
     'LOCK_SPARE_PART_BY_ID',
     'SELECT ' . SPARE_PART_SELECT_FIELDS . ' FROM repuestos WHERE id_repuesto = ? FOR UPDATE'
 );
+define(
+    'SELECT_SPARE_PART_DEPENDENCIES',
+    'SELECT COUNT(*) FROM servicio_repuestos WHERE id_repuesto = ?'
+);
+define('DELETE_SPARE_PART', 'DELETE FROM repuestos WHERE id_repuesto = ?');
 define('COUNT_SPARE_PART_BY_REFERENCE', 'SELECT COUNT(*) FROM repuestos WHERE referencia = ?');
 define(
     'COUNT_OTHER_SPARE_PART_BY_REFERENCE',

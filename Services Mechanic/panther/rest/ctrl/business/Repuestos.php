@@ -1,10 +1,7 @@
 <?php
 
 /**
- * Gestiona RF13, RF14, RF15 y la parte segura de RF16 para repuestos.
- *
- * DELETE permanece bloqueado mientras el esquema no permita comprobar la
- * relacion entre repuestos y servicios. No usa la eliminacion generica.
+ * Gestiona RF13, RF14, RF15 y RF16 para repuestos.
  */
 class Repuestos extends Request
 {
@@ -180,8 +177,7 @@ class Repuestos extends Request
     }
 
     /**
-     * Cancela de forma explicita o bloquea el borrado hasta conocer la relacion
-     * real con servicios. Siempre devuelve el contrato de RF16.
+     * Elimina el repuesto si no tiene filas asociadas en servicio_repuestos.
      */
     public function delete($request)
     {
@@ -194,17 +190,19 @@ class Repuestos extends Request
             throw new ExcepcionAPI(BAD_REQUEST, ST400, 'confirmacion es obligatoria y debe ser true o false.');
         }
 
-        try {
+        if ($payload->confirmacion === false) {
             $pdo = Connection::getInstance()->getConnection();
 
-            if (! $this->sparePartExists($pdo, $id)) {
-                throw new ExcepcionAPI(NOT_FOUND, ST404, 'El repuesto indicado no existe.');
+            try {
+                if (! $this->sparePartExists($pdo, $id)) {
+                    throw new ExcepcionAPI(NOT_FOUND, ST404, 'El repuesto indicado no existe.');
+                }
+            } catch (ExcepcionAPI $exception) {
+                throw $exception;
+            } catch (PDOException $exception) {
+                $this->throwDatabaseException($exception, 'No fue posible verificar el repuesto.');
             }
-        } catch (PDOException $exception) {
-            $this->throwDatabaseException($exception, 'No fue posible verificar el repuesto.');
-        }
 
-        if ($payload->confirmacion === false) {
             return new ContentBody(OK, ST200, array(
                 'idRepuesto' => $publicId,
                 'eliminado' => false,
@@ -212,11 +210,50 @@ class Repuestos extends Request
             ));
         }
 
-        return new ContentBody(CONFLICT, ST409, array(
-            'idRepuesto' => $publicId,
-            'eliminado' => false,
-            'mensaje' => 'Eliminacion bloqueada: falta definir la relacion con servicios.'
-        ));
+        $pdo = Connection::getInstance()->getConnection();
+
+        try {
+            $pdo->beginTransaction();
+
+            if (! $this->sparePartExists($pdo, $id, true)) {
+                throw new ExcepcionAPI(NOT_FOUND, ST404, 'El repuesto indicado no existe.');
+            }
+
+            $statement = $pdo->prepare(SELECT_SPARE_PART_DEPENDENCIES);
+            $statement->bindValue(1, $id, PDO::PARAM_INT);
+            $statement->execute();
+
+            if ((int) $statement->fetchColumn() > 0) {
+                throw new ExcepcionAPI(
+                    CONFLICT,
+                    ST409,
+                    'No se puede eliminar: el repuesto esta asociado a uno o mas servicios.'
+                );
+            }
+
+            $statement = $pdo->prepare(DELETE_SPARE_PART);
+            $statement->bindValue(1, $id, PDO::PARAM_INT);
+            $statement->execute();
+            $pdo->commit();
+
+            return new ContentBody(OK, ST200, array(
+                'idRepuesto' => $publicId,
+                'eliminado' => true,
+                'mensaje' => 'Repuesto eliminado exitosamente.'
+            ));
+        } catch (ExcepcionAPI $exception) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            throw $exception;
+        } catch (PDOException $exception) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            $this->throwDatabaseException($exception, 'No fue posible eliminar el repuesto.');
+        }
     }
 
     public function insertParameter($object, $statement)
@@ -368,6 +405,10 @@ class Repuestos extends Request
 
         if ($driverCode === 1062) {
             throw new ExcepcionAPI(CONFLICT, ST409, 'Ya existe un repuesto con la referencia indicada.');
+        }
+
+        if ($driverCode === 1451) {
+            throw new ExcepcionAPI(CONFLICT, ST409, 'No se puede eliminar: el repuesto esta asociado a uno o mas servicios.');
         }
 
         if ($driverCode === 3819 || $driverCode === 4025) {
