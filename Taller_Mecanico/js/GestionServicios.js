@@ -11,30 +11,38 @@ document.addEventListener('DOMContentLoaded', () => {
         solicitudes: API_SERVICIOS + "solicitudes/",
         tecnicos: API_SERVICIOS + "tecnicos/",
         asignar: API_SERVICIOS + "asignar/",
-        estado: API_SERVICIOS + "estado/"
+        estado: API_SERVICIOS + "estado/",
+        clientes: API_BASE_URL + "persons/",
+        vehiculos: API_BASE_URL + "vehiculos/",
+        catalogo: API_SERVICIOS
     };
 
     const API_TOKEN_KEY = "pantherApiToken";
 
     // ELEMENTOS
     const modalElemento = document.getElementById('modalSolicitud');
+    const modalNuevaOrdenElemento = document.getElementById('modalNuevaOrden');
     const tabla = document.getElementById('tablaSolicitudes');
 
-    if (!modalElemento || !tabla) {
+    if (!modalElemento || !modalNuevaOrdenElemento || !tabla) {
         console.error("No se encontraron los elementos principales de Gestión de Servicios.");
         return;
     }
 
     const modal = new bootstrap.Modal(modalElemento);
+    const modalNuevaOrden = new bootstrap.Modal(modalNuevaOrdenElemento);
 
     // VARIABLES
     let solicitudes = [];
     let tecnicos = [];
+    let clientesOrden = [];
+    let vehiculosOrden = [];
+    let serviciosOrden = [];
     let solicitudSeleccionada = null;
 
    async function peticion(url, opciones = {}) {
 
-    const token = sessionStorage.getItem("pantherApiToken");
+    const token = sessionStorage.getItem(API_TOKEN_KEY);
 
     if (!token) {
         alert("Tu sesión no está disponible. Ingresa nuevamente al sistema.");
@@ -71,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!respuesta.ok) {
         throw new Error(
-            resultado.data?.mensaje ||
+            (typeof resultado.data === "string" ? resultado.data : resultado.data?.mensaje) ||
             resultado.message ||
             `Error HTTP ${respuesta.status}`
         );
@@ -112,25 +120,160 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const selector = document.getElementById('selectorTecnico');
 
-            if (!selector) return;
+            [selector, document.getElementById('ordenTecnico')].forEach(select => {
+                if (!select) return;
 
-            selector.innerHTML = `
-                <option value="">Seleccionar técnico</option>
-            `;
-
-            tecnicos.forEach(tecnico => {
-                const opcion = document.createElement('option');
-
-                opcion.value = tecnico.id_tecnico;
-                opcion.textContent =
-                    `${tecnico.nombres} ${tecnico.apellidos}`;
-
-                selector.appendChild(opcion);
+                select.innerHTML = '<option value="">Seleccionar técnico</option>';
+                tecnicos.forEach(tecnico => {
+                    const opcion = document.createElement('option');
+                    opcion.value = tecnico.id_tecnico;
+                    opcion.textContent = `${tecnico.nombres} ${tecnico.apellidos}`;
+                    select.appendChild(opcion);
+                });
             });
 
         } catch (error) {
             console.error("Error al cargar técnicos:", error);
             alert(error.message);
+        }
+    }
+
+    async function cargarDatosOrden() {
+        const mensaje = document.getElementById('mensajeNuevaOrden');
+        mensaje.classList.add('d-none');
+        mensaje.textContent = '';
+
+        try {
+            const [clientes, vehiculos, tecnicosActivos, servicios] = await Promise.all([
+                peticion(API.clientes),
+                peticion(API.vehiculos),
+                peticion(API.tecnicos),
+                peticion(API.catalogo)
+            ]);
+
+            clientesOrden = Array.isArray(clientes) ? clientes : [];
+            vehiculosOrden = Array.isArray(vehiculos) ? vehiculos : [];
+            tecnicos = Array.isArray(tecnicosActivos) ? tecnicosActivos : [];
+            serviciosOrden = Array.isArray(servicios) ? servicios : [];
+
+            const clienteSelect = document.getElementById('ordenCliente');
+            clienteSelect.innerHTML = '<option value="">Selecciona un cliente...</option>';
+            clientesOrden.forEach(cliente => {
+                const opcion = document.createElement('option');
+                opcion.value = cliente.id;
+                opcion.textContent = `${cliente.name || ''} ${cliente.lastName || ''}`.trim();
+                clienteSelect.appendChild(opcion);
+            });
+
+            const servicioSelect = document.getElementById('ordenServicio');
+            servicioSelect.innerHTML = '<option value="">Selecciona un servicio...</option>';
+            serviciosOrden.forEach(servicio => {
+                const opcion = document.createElement('option');
+                opcion.value = servicio.id_servicio;
+                opcion.textContent = servicio.nombre;
+                servicioSelect.appendChild(opcion);
+            });
+
+            const tecnicoSelect = document.getElementById('ordenTecnico');
+            tecnicoSelect.innerHTML = '<option value="">Selecciona un técnico...</option>';
+            tecnicos.forEach(tecnico => {
+                const opcion = document.createElement('option');
+                opcion.value = tecnico.id_tecnico;
+                opcion.textContent = `${tecnico.nombres} ${tecnico.apellidos}`;
+                tecnicoSelect.appendChild(opcion);
+            });
+
+            filtrarVehiculosOrden();
+        } catch (error) {
+            console.error('Error cargando datos de la nueva orden:', error);
+            mensaje.textContent = error.message;
+            mensaje.classList.remove('d-none', 'alert-success');
+            mensaje.classList.add('alert-danger');
+        }
+    }
+
+    function filtrarVehiculosOrden() {
+        const clienteId = document.getElementById('ordenCliente').value;
+        const selector = document.getElementById('ordenVehiculo');
+        const disponibles = vehiculosOrden.filter(
+            vehiculo => String(vehiculo.person_id) === clienteId
+        );
+
+        selector.innerHTML = '<option value="">Sin vehículo</option>';
+        disponibles.forEach(vehiculo => {
+            const opcion = document.createElement('option');
+            opcion.value = vehiculo.id;
+            opcion.textContent = `${vehiculo.placa} - ${vehiculo.marca} ${vehiculo.modelo}`;
+            selector.appendChild(opcion);
+        });
+        selector.disabled = !clienteId || disponibles.length === 0;
+        if (clienteId && disponibles.length === 0) {
+            selector.options[0].textContent = 'Este cliente no tiene vehículos registrados';
+        }
+    }
+
+    function establecerFechaIngresoInicial() {
+        const fecha = new Date();
+        fecha.setMinutes(fecha.getMinutes() - fecha.getTimezoneOffset());
+        const hoy = fecha.toISOString().slice(0, 10);
+        const ingreso = document.getElementById('ordenFechaIngreso');
+        const entrega = document.getElementById('ordenFechaEntrega');
+
+        ingreso.value = hoy;
+        ingreso.max = hoy;
+        entrega.min = hoy;
+    }
+
+    async function registrarNuevaOrden(event) {
+        event.preventDefault();
+
+        const formulario = event.currentTarget;
+        const boton = document.getElementById('btnRegistrarOrden');
+        const mensaje = document.getElementById('mensajeNuevaOrden');
+        const formData = new FormData(formulario);
+        const fechaIngreso = formData.get('fecha_ingreso');
+        const fechaEntrega = formData.get('fecha_entrega');
+
+        if (fechaEntrega && fechaEntrega < fechaIngreso) {
+            mensaje.textContent = 'La entrega estimada no puede ser anterior a la fecha de ingreso.';
+            mensaje.classList.remove('d-none', 'alert-success');
+            mensaje.classList.add('alert-danger');
+            return;
+        }
+
+        boton.disabled = true;
+        mensaje.classList.add('d-none');
+        mensaje.textContent = '';
+
+        try {
+            await peticion(API_SERVICIOS, {
+                method: 'POST',
+                body: JSON.stringify({
+                    id_cliente: Number(formData.get('id_cliente')),
+                    id_vehiculo: formData.get('id_vehiculo')
+                        ? Number(formData.get('id_vehiculo'))
+                        : null,
+                    id_tecnico: Number(formData.get('id_tecnico')),
+                    id_servicio: Number(formData.get('id_servicio')),
+                    descripcion_cliente: formData.get('descripcion_cliente').trim(),
+                    fecha_ingreso: fechaIngreso,
+                    fecha_entrega: fechaEntrega || null,
+                    costo_estimado: Number(formData.get('costo_estimado'))
+                })
+            });
+
+            formulario.reset();
+            establecerFechaIngresoInicial();
+            modalNuevaOrden.hide();
+            await cargarSolicitudes();
+            alert('Orden de servicio registrada correctamente.');
+        } catch (error) {
+            console.error('Error registrando la orden:', error);
+            mensaje.textContent = error.message;
+            mensaje.classList.remove('d-none', 'alert-success');
+            mensaje.classList.add('alert-danger');
+        } finally {
+            boton.disabled = false;
         }
     }
 
@@ -141,13 +284,13 @@ document.addEventListener('DOMContentLoaded', () => {
             solicitudes.filter(s => s.estado === 'Pendiente').length;
 
         document.getElementById('totalAsignados').textContent =
-            solicitudes.filter(s => s.estado === 'Asignado').length;
+            solicitudes.filter(s => s.id_tecnico).length;
 
         document.getElementById('totalProceso').textContent =
             solicitudes.filter(s => s.estado === 'En proceso').length;
 
         document.getElementById('totalTerminados').textContent =
-            solicitudes.filter(s => s.estado === 'Terminado').length;
+            solicitudes.filter(s => ['Completado', 'Entregado'].includes(s.estado)).length;
     }
 
     // MOSTRAR SOLICITUDES
@@ -306,7 +449,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const tecnicoFinal = idTecnico || tecnicoAnterior;
 
         if (
-            ['Asignado', 'En proceso'].includes(estado) &&
+            ['En proceso', 'Completado', 'Entregado'].includes(estado) &&
             !tecnicoFinal
         ) {
             alert('Debes asignar un técnico antes de utilizar este estado.');
@@ -341,21 +484,13 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // ACTUALIZAR ESTADO
-            const estadoFinal =
-                cambioTecnico && idTecnico && estado === 'Pendiente'
-                    ? 'Asignado'
-                    : estado;
-
-            if (
-                cambioEstado ||
-                (cambioTecnico && estadoFinal !== 'Asignado')
-            ) {
+            if (cambioEstado) {
 
                 await peticion(API.estado, {
                     method: 'PUT',
                     body: JSON.stringify({
                         id_solicitud: idSolicitud,
-                        estado: estadoFinal
+                        estado
                     })
                 });
             }
@@ -408,6 +543,38 @@ document.addEventListener('DOMContentLoaded', () => {
         if (boton) {
             abrirSolicitud(boton.dataset.id);
         }
+    });
+
+    document.getElementById('formNuevaOrden')
+        .addEventListener('submit', registrarNuevaOrden);
+
+    document.getElementById('ordenCliente')
+        .addEventListener('change', filtrarVehiculosOrden);
+
+    document.getElementById('ordenServicio')
+        .addEventListener('change', event => {
+            const servicio = serviciosOrden.find(
+                item => String(item.id_servicio) === event.target.value
+            );
+            if (servicio && servicio.precio !== null) {
+                document.getElementById('ordenCosto').value = Number(servicio.precio);
+            }
+        });
+
+    document.getElementById('ordenFechaIngreso')
+        .addEventListener('change', event => {
+            document.getElementById('ordenFechaEntrega').min = event.target.value;
+        });
+
+    modalNuevaOrdenElemento.addEventListener('show.bs.modal', () => {
+        establecerFechaIngresoInicial();
+        cargarDatosOrden();
+    });
+
+    modalNuevaOrdenElemento.addEventListener('hidden.bs.modal', () => {
+        document.getElementById('formNuevaOrden').reset();
+        establecerFechaIngresoInicial();
+        document.getElementById('mensajeNuevaOrden').classList.add('d-none');
     });
 
     document.getElementById('btnGuardarCambios')

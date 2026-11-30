@@ -31,9 +31,9 @@ document.addEventListener("DOMContentLoaded", () => {
               <i class="bi bi-car-front-fill text-danger"></i>
               <span>Vehículos</span>
             </a>
-            <a href="Servicios.html" class="nav-item-link" id="nav-servicios">
+            <a href="GestionServicios.html" class="nav-item-link" id="nav-gestion-servicios">
               <i class="bi bi-wrench-adjustable text-secondary"></i>
-              <span>Servicios</span>
+              <span>Gestión de servicios</span>
             </a>
             <a href="Productos.html" class="nav-item-link" id="nav-productos">
               <i class="bi bi-tags-fill text-info"></i>

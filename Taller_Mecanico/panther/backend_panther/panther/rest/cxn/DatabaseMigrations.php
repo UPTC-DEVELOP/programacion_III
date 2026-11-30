@@ -223,6 +223,7 @@ class DatabaseMigrations
                 PRIMARY KEY (id)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
         );
+
     }
 
     private static function tableExists(PDO $pdo, $table)

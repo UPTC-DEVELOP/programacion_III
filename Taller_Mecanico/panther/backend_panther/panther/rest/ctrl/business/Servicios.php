@@ -51,6 +51,10 @@ class Servicios
         // Registro público de solicitud.
         $datos = JSONUtil::decodeJSON();
 
+        if (is_object($datos) && isset($datos->id_cliente)) {
+            return self::registrarOrden($datos);
+        }
+
         self::validarSolicitud($datos);
 
         $pdo = Connection::getInstance()->getConnection();
@@ -115,8 +119,8 @@ class Servicios
             }
 
             $sql = "INSERT INTO solicitudes_servicio
-                    (id_cliente, id_servicio, descripcion_cliente)
-                    VALUES (?, ?, ?)";
+                    (id_cliente, id_servicio, descripcion_cliente, fecha_ingreso)
+                    VALUES (?, ?, ?, CURDATE())";
 
             $statement = $pdo->prepare($sql);
 
@@ -152,6 +156,163 @@ class Servicios
         }
     }
 
+    // Registrar una orden desde Gestión usando las tablas existentes.
+    private static function registrarOrden($datos)
+    {
+        UserAction::authenticator();
+
+        $idCliente = self::idOrdenRequerido($datos, 'id_cliente');
+        $idTecnico = self::idOrdenRequerido($datos, 'id_tecnico');
+        $idServicio = self::idOrdenRequerido($datos, 'id_servicio');
+        $idVehiculo = isset($datos->id_vehiculo) && $datos->id_vehiculo !== ''
+            ? self::idOrdenRequerido($datos, 'id_vehiculo')
+            : null;
+        $fechaIngreso = self::fechaOrdenRequerida($datos, 'fecha_ingreso');
+        $fechaEntrega = isset($datos->fecha_entrega) && $datos->fecha_entrega !== ''
+            ? self::fechaOrdenRequerida($datos, 'fecha_entrega')
+            : null;
+        $costo = isset($datos->costo_estimado) ? $datos->costo_estimado : null;
+
+        if (
+            !is_numeric($costo) ||
+            $costo < 0 ||
+            $costo > 9999999999.99
+        ) {
+            throw new ExcepcionAPI(
+                BAD_REQUEST,
+                ST400,
+                'El costo estimado debe ser un valor válido mayor o igual a cero.'
+            );
+        }
+
+        if ($fechaEntrega !== null && $fechaEntrega < $fechaIngreso) {
+            throw new ExcepcionAPI(
+                BAD_REQUEST,
+                ST400,
+                'La fecha de entrega no puede ser anterior a la fecha de ingreso.'
+            );
+        }
+
+        if (
+            isset($datos->descripcion_cliente) &&
+            !is_string($datos->descripcion_cliente)
+        ) {
+            throw new ExcepcionAPI(
+                BAD_REQUEST,
+                ST400,
+                'La descripción de la orden no es válida.'
+            );
+        }
+
+        $pdo = Connection::getInstance()->getConnection();
+
+        $consulta = $pdo->prepare(
+            'SELECT id FROM person WHERE id = ? AND dateDelete IS NULL'
+        );
+        $consulta->execute([$idCliente]);
+        if (!$consulta->fetch()) {
+            throw new ExcepcionAPI(BAD_REQUEST, ST400, 'El cliente seleccionado no existe.');
+        }
+
+        if ($idVehiculo !== null) {
+            $consulta = $pdo->prepare(
+                'SELECT id FROM vehiculos
+                 WHERE id = ? AND person_id = ? AND dateDelete IS NULL'
+            );
+            $consulta->execute([$idVehiculo, $idCliente]);
+            if (!$consulta->fetch()) {
+                throw new ExcepcionAPI(
+                    BAD_REQUEST,
+                    ST400,
+                    'El vehículo no pertenece al cliente seleccionado.'
+                );
+            }
+        }
+
+        $consulta = $pdo->prepare(
+            "SELECT id_tecnico FROM tecnicos
+             WHERE id_tecnico = ? AND estado = 'Activo'"
+        );
+        $consulta->execute([$idTecnico]);
+        if (!$consulta->fetch()) {
+            throw new ExcepcionAPI(BAD_REQUEST, ST400, 'El técnico seleccionado no está activo.');
+        }
+
+        $consulta = $pdo->prepare(
+            "SELECT id_servicio FROM servicios
+             WHERE id_servicio = ? AND estado = 'Activo'"
+        );
+        $consulta->execute([$idServicio]);
+        if (!$consulta->fetch()) {
+            throw new ExcepcionAPI(BAD_REQUEST, ST400, 'El servicio seleccionado no está activo.');
+        }
+
+        $statement = $pdo->prepare(
+            'INSERT INTO solicitudes_servicio
+                (id_cliente, id_vehiculo, id_tecnico, id_servicio,
+                 descripcion_cliente, fecha_ingreso, fecha_entrega, costo_estimado)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+        );
+        $statement->execute([
+            $idCliente,
+            $idVehiculo,
+            $idTecnico,
+            $idServicio,
+            isset($datos->descripcion_cliente) ? trim($datos->descripcion_cliente) : null,
+            $fechaIngreso,
+            $fechaEntrega,
+            $costo
+        ]);
+
+        return new ContentBody(
+            CREATE,
+            ST201,
+            [
+                'mensaje' => 'Orden registrada correctamente.',
+                'id_solicitud' => (int) $pdo->lastInsertId()
+            ]
+        );
+    }
+
+    private static function idOrdenRequerido($datos, $campo)
+    {
+        if (
+            !isset($datos->$campo) ||
+            !is_numeric($datos->$campo) ||
+            (int) $datos->$campo <= 0
+        ) {
+            throw new ExcepcionAPI(
+                BAD_REQUEST,
+                ST400,
+                'Selecciona un ' . str_replace('_', ' ', $campo) . ' válido.'
+            );
+        }
+
+        return (int) $datos->$campo;
+    }
+
+    private static function fechaOrdenRequerida($datos, $campo)
+    {
+        if (!isset($datos->$campo) || !is_string($datos->$campo)) {
+            throw new ExcepcionAPI(
+                BAD_REQUEST,
+                ST400,
+                'La fecha de ingreso no es válida.'
+            );
+        }
+
+        $fecha = DateTime::createFromFormat('!Y-m-d', $datos->$campo);
+        if (!$fecha || $fecha->format('Y-m-d') !== $datos->$campo) {
+            throw new ExcepcionAPI(
+                BAD_REQUEST,
+                ST400,
+                'La fecha de ingreso no es válida.'
+            );
+        }
+
+        return $fecha->format('Y-m-d');
+    }
+
     // PUT: actualizar estado de una solicitud.
     public static function put($request)
     {
@@ -177,7 +338,7 @@ class Servicios
 
         $sql = "SELECT
                     ss.id_solicitud,
-                    ss.fecha_solicitud,
+                    ss.fecha_ingreso AS fecha_solicitud,
                     ss.estado,
                     ss.descripcion_cliente,
                     p.name AS nombre_cliente,
@@ -186,16 +347,14 @@ class Servicios
                     p.identitydocument AS documento_cliente,
                     s.nombre AS servicio,
                     s.precio,
-                    a.id_tecnico,
+                    ss.id_tecnico,
                     CONCAT(t.nombres, ' ', t.apellidos) AS tecnico
                 FROM solicitudes_servicio ss
                 INNER JOIN person p ON p.id = ss.id_cliente
                 INNER JOIN servicios s ON s.id_servicio = ss.id_servicio
-                LEFT JOIN asignaciones_servicio a
-                    ON a.id_solicitud = ss.id_solicitud
                 LEFT JOIN tecnicos t
-                    ON t.id_tecnico = a.id_tecnico
-                ORDER BY ss.fecha_solicitud DESC";
+                    ON t.id_tecnico = ss.id_tecnico
+                ORDER BY ss.fecha_ingreso DESC, ss.id_solicitud DESC";
 
         $statement = $pdo->query($sql);
 
@@ -273,7 +432,7 @@ class Servicios
                 );
             }
 
-            if (in_array($solicitud['estado'], ['Terminado', 'Cancelado'], true)) {
+            if (in_array($solicitud['estado'], ['Completado', 'Entregado', 'Cancelado'], true)) {
                 throw new ExcepcionAPI(
                     BAD_REQUEST,
                     ST400,
@@ -299,46 +458,15 @@ class Servicios
             }
 
             $consulta = $pdo->prepare(
-                "SELECT id_asignacion
-                 FROM asignaciones_servicio
-                 WHERE id_solicitud = ?"
-            );
-
-            $consulta->execute([(int) $datos->id_solicitud]);
-
-            $asignacion = $consulta->fetch(PDO::FETCH_ASSOC);
-
-            if ($asignacion) {
-                $consulta = $pdo->prepare(
-                    "UPDATE asignaciones_servicio
-                     SET id_tecnico = ?
-                     WHERE id_solicitud = ?"
-                );
-
-                $consulta->execute([
-                    (int) $datos->id_tecnico,
-                    (int) $datos->id_solicitud
-                ]);
-            } else {
-                $consulta = $pdo->prepare(
-                    "INSERT INTO asignaciones_servicio
-                     (id_solicitud, id_tecnico)
-                     VALUES (?, ?)"
-                );
-
-                $consulta->execute([
-                    (int) $datos->id_solicitud,
-                    (int) $datos->id_tecnico
-                ]);
-            }
-
-            $consulta = $pdo->prepare(
                 "UPDATE solicitudes_servicio
-                 SET estado = 'Asignado'
+                 SET id_tecnico = ?
                  WHERE id_solicitud = ?"
             );
 
-            $consulta->execute([(int) $datos->id_solicitud]);
+            $consulta->execute([
+                (int) $datos->id_tecnico,
+                (int) $datos->id_solicitud
+            ]);
 
             $pdo->commit();
 
@@ -367,9 +495,10 @@ class Servicios
 
         $estadosPermitidos = [
             'Pendiente',
-            'Asignado',
             'En proceso',
-            'Terminado',
+            'En espera',
+            'Completado',
+            'Entregado',
             'Cancelado'
         ];
 
@@ -389,18 +518,19 @@ class Servicios
 
         $pdo = Connection::getInstance()->getConnection();
 
-        // Para asignado, en proceso o terminado debe existir un técnico.
-        if (in_array($datos->estado, ['Asignado', 'En proceso', 'Terminado'], true)) {
+        // Los estados de trabajo requieren un técnico asignado.
+        if (in_array($datos->estado, ['En proceso', 'Completado', 'Entregado'], true)) {
             $consulta = $pdo->prepare(
-                "SELECT id_asignacion
-                 FROM asignaciones_servicio
-                 WHERE id_solicitud = ?
-                 LIMIT 1"
+                "SELECT id_tecnico
+                 FROM solicitudes_servicio
+                 WHERE id_solicitud = ?"
             );
 
             $consulta->execute([(int) $datos->id_solicitud]);
 
-            if (!$consulta->fetch()) {
+            $asignacion = $consulta->fetch(PDO::FETCH_ASSOC);
+
+            if (!$asignacion || !$asignacion['id_tecnico']) {
                 throw new ExcepcionAPI(
                     BAD_REQUEST,
                     ST400,
