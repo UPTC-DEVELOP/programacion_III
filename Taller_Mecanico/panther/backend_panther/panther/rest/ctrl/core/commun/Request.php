@@ -83,10 +83,15 @@ abstract class Request
     {
         UserAction::authenticator();
         $object = \JSONUtil::decodeJSON();
+        static::validatePost($object);
         self::createRequest($object);
         $bodyAnswer = new ContentBody(CREATE, ST201, sucessful);
         
         return $bodyAnswer;
+    }
+
+    protected static function validatePost($object)
+    {
     }
 
     /**

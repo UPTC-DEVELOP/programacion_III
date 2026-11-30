@@ -266,6 +266,8 @@ document.addEventListener("DOMContentLoaded", () => {
         mostrarEstadoFacturacion("Enviando factura...", "info");
 
         const idSolicitudSeleccionada = selectPendiente?.value || "";
+        const respFiscal = g("responsabilidadesFiscales").value;
+        const respTributaria = g("respTributarias").value;
 
         const bodyClarisa = {
             nit: g("nit").value.trim(),
@@ -281,8 +283,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 tipoIdentificacion: g("tipoIdentificacion").value,
                 numIdentificacion: g("numIdentificacion").value.trim(),
                 naturaleza: g("naturaleza").value,
-                respFiscales: g("responsabilidadesFiscales").value,
-                respTributarias: g("respTributarias").value
+                respFiscales: respFiscal,
+                respTributarias: respTributaria
             },
             items: [{
                 codigo: g("codigoItem").value.trim(),

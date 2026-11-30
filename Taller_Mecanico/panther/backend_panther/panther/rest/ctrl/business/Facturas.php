@@ -159,12 +159,12 @@ class Facturas
             'cliente_resp_fiscales' => self::codigoResponsabilidad(
                 $datos,
                 'cliente_resp_fiscales',
-                array('GRC', 'ART', 'RIV', 'RST', 'NOA')
+                array('NOA', 'GRC', 'ART', 'RST')
             ),
             'cliente_resp_tributarias' => self::codigoResponsabilidad(
                 $datos,
                 'cliente_resp_tributarias',
-                array('IVA', 'INC', 'IEC', 'ZZ')
+                array('NOA', 'IVA', 'INC', 'ZA')
             ),
             'item_codigo' => self::textoOpcional($datos, 'item_codigo', 50, 'SRV-01'),
             'item_descripcion' => self::textoOpcional($datos, 'item_descripcion', 255, 'Servicio de Taller'),

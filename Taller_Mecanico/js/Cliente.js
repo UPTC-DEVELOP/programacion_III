@@ -278,6 +278,11 @@ document.addEventListener("DOMContentLoaded", () => {
         const documentTypeId = Number(inputTipoDocumento.value);
         const cityId = Number(inputCiudad.value);
 
+        if (!inputTipoDocumento.value || !identitydocument) {
+            alert("El tipo y número de documento son obligatorios.");
+            return;
+        }
+
         if (!formCliente.reportValidity()) {
             return;
         }

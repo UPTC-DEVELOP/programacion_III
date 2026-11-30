@@ -251,9 +251,13 @@ document.addEventListener("DOMContentLoaded", () => {
         const email = inputCorreoRapido.value.trim();
         const address = inputDireccionRapido.value.trim();
 
+        if (!Number.isInteger(documentTypeId) || documentTypeId <= 0 || !identitydocument) {
+            alert("El tipo y número de documento son obligatorios.");
+            return;
+        }
+
         if (
-            !Number.isInteger(documentTypeId) || documentTypeId <= 0 ||
-            !identitydocument || identitydocument.length > 20 ||
+            identitydocument.length > 20 ||
             !name || name.length > 30 ||
             !lastName || lastName.length > 30 ||
             !phone || phone.length > 20 ||

@@ -22,6 +22,35 @@ class Persons extends Request
         parent::$queryUpdate = UPDATE_PERSON;
     }
 
+    protected static function validatePost($object)
+    {
+        $documentTypeId = is_object($object) && isset($object->document_type_id)
+            ? $object->document_type_id
+            : null;
+        $identitydocument = is_object($object) && isset($object->identitydocument)
+            ? $object->identitydocument
+            : null;
+        $documentTypeIdIsValid = (
+            is_int($documentTypeId) ||
+            (is_string($documentTypeId) && ctype_digit(trim($documentTypeId)))
+        ) && (int) $documentTypeId > 0;
+
+        if (
+            !$documentTypeIdIsValid ||
+            !is_string($identitydocument) ||
+            trim($identitydocument) === ''
+        ) {
+            throw new ExcepcionAPI(
+                BAD_REQUEST,
+                ST400,
+                'El tipo y número de documento son obligatorios y válidos.'
+            );
+        }
+
+        $object->document_type_id = (int) $documentTypeId;
+        $object->identitydocument = trim($identitydocument);
+    }
+
     public static function get($request)
     {
         UserAction::authenticator();
