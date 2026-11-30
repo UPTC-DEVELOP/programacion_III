@@ -6,8 +6,9 @@
  *    (InfinityFree: "MySQL Databases" en el panel de control).
  * LoginMysql.prod.php está en .gitignore: no subas contraseñas al repositorio.
  */
-define("HOST_NAME", "sqlXXX.infinityfree.com");   // MySQL Host Name
-define("DATA_BASE", "if0_XXXXXXXX_panther");      // MySQL DB Name
-define("USER", "if0_XXXXXXXX");                   // MySQL User Name
-define("PASSWORD", "tu_contraseña_del_panel");    // MySQL Password
+
+define("HOST_NAME", "sql208.infinityfree.com");
+define("DATA_BASE", "if0_43558595_panther");
+define("USER", "if0_43558595");
+define("PASSWORD", "tu_clave_real");
 ?>
