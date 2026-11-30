@@ -85,18 +85,67 @@
 
                 <div class="form-group">
                     <label for="vehiculo-anio">Año <span class="required">*</span></label>
-                    <!-- Cambiado a tipo number para el año -->
                     <input type="number" id="vehiculo-anio" min="1886" placeholder="Ej. 2022" required>
                 </div>
 
-                <!-- Propietario (Desplegable) -->
+                <!-- Propietario (Desplegable + Creación rápida) -->
                 <div class="form-group">
-                    <label for="vehiculo-propietario">Propietario (Cliente) <span class="required">*</span></label>
-                    <!-- Usamos un select para que el JS cargue los clientes existentes -->
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label for="vehiculo-propietario" class="mb-0">Propietario (Cliente) <span class="required">*</span></label>
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="btn-toggle-cliente-rapido" aria-expanded="false" aria-controls="box-cliente-rapido">
+                            + Nuevo cliente
+                        </button>
+                    </div>
+
                     <select id="vehiculo-propietario" class="form-control" required>
                         <option value="">Seleccione un cliente registrado...</option>
-                        <!--  (Vehiculo.js) insertará las opciones de los clientes -->
                     </select>
+
+                    <!-- Bloque desplegable para crear cliente sin salir del modal -->
+                    <div id="box-cliente-rapido" class="border rounded p-3 mt-2 bg-light d-none">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong class="small text-primary">Registro rápido de cliente</strong>
+                            <button type="button" class="btn-close btn-sm" id="btn-cerrar-cliente-rapido" aria-label="Cerrar"></button>
+                        </div>
+
+                        <div class="row g-2">
+                            <div class="col-md-5">
+                                <label for="rapido-tipo-doc" class="form-label form-label-sm">Tipo doc *</label>
+                                <select id="rapido-tipo-doc" class="form-select form-select-sm">
+                                    <option value="">Cargando tipos...</option>
+                                </select>
+                            </div>
+                            <div class="col-md-7">
+                                <label for="rapido-cedula" class="form-label form-label-sm">Cédula / Documento *</label>
+                                <input type="text" id="rapido-cedula" class="form-control form-control-sm" maxlength="20" placeholder="Ej. 1056776785">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="rapido-nombres" class="form-label form-label-sm">Nombres *</label>
+                                <input type="text" id="rapido-nombres" class="form-control form-control-sm" maxlength="30" placeholder="Nombres">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="rapido-apellidos" class="form-label form-label-sm">Apellidos *</label>
+                                <input type="text" id="rapido-apellidos" class="form-control form-control-sm" maxlength="30" placeholder="Apellidos">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="rapido-telefono" class="form-label form-label-sm">Teléfono *</label>
+                                <input type="text" id="rapido-telefono" class="form-control form-control-sm" maxlength="20" placeholder="Ej. 3133220569">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="rapido-correo" class="form-label form-label-sm">Correo</label>
+                                <input type="email" id="rapido-correo" class="form-control form-control-sm" placeholder="correo@ejemplo.com">
+                            </div>
+                            <div class="col-12">
+                                <label for="rapido-direccion" class="form-label form-label-sm">Dirección</label>
+                                <input type="text" id="rapido-direccion" class="form-control form-control-sm" maxlength="60" placeholder="Dirección del cliente">
+                            </div>
+                            <div class="col-12 text-end mt-2">
+                                <button type="button" class="btn btn-sm btn-success" id="btn-guardar-cliente-rapido">
+                                    Guardar cliente y seleccionar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="modal-footer">
@@ -109,7 +158,6 @@
 
     <script src="assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="js/header_nav.js?v=responsive-20261129"></script>
-    <!-- vinculamos el nuevo archivo JS que deberás crear -->
     <script src="js/Vehiculos.js"></script>
 </body>
 </html>

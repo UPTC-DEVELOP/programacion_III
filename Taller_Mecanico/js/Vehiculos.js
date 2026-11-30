@@ -19,8 +19,37 @@ document.addEventListener("DOMContentLoaded", () => {
     const inputModelo = document.getElementById("vehiculo-modelo");
     const inputAnio = document.getElementById("vehiculo-anio");
     const selectPropietario = document.getElementById("vehiculo-propietario");
+    const btnToggleClienteRapido = document.getElementById("btn-toggle-cliente-rapido");
+    const btnCerrarClienteRapido = document.getElementById("btn-cerrar-cliente-rapido");
+    const boxClienteRapido = document.getElementById("box-cliente-rapido");
+    const btnGuardarClienteRapido = document.getElementById("btn-guardar-cliente-rapido");
+    const selectTipoDocumentoRapido = document.getElementById("rapido-tipo-doc");
+    const inputDocumentoRapido = document.getElementById("rapido-cedula");
+    const inputNombresRapido = document.getElementById("rapido-nombres");
+    const inputApellidosRapido = document.getElementById("rapido-apellidos");
+    const inputTelefonoRapido = document.getElementById("rapido-telefono");
+    const inputCorreoRapido = document.getElementById("rapido-correo");
+    const inputDireccionRapido = document.getElementById("rapido-direccion");
 
     let vehiculos = [];
+    let clientes = [];
+    let tiposDocumentoCargados = false;
+
+    function establecerEstadoClienteRapido(visible) {
+        boxClienteRapido.classList.toggle("d-none", !visible);
+        btnToggleClienteRapido.setAttribute("aria-expanded", String(visible));
+        [
+            selectTipoDocumentoRapido,
+            inputDocumentoRapido,
+            inputNombresRapido,
+            inputApellidosRapido,
+            inputTelefonoRapido,
+            inputCorreoRapido,
+            inputDireccionRapido
+        ].forEach(input => {
+            input.disabled = !visible;
+        });
+    }
 
     async function solicitarApi(recurso, opciones) {
         const token = sessionStorage.getItem(API_TOKEN_KEY);
@@ -62,18 +91,39 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function cargarClientes() {
+        const propietarioSeleccionado = selectPropietario.value;
         const respuesta = await solicitarApi("persons/");
         if (!Array.isArray(respuesta.data)) {
             throw new Error("La respuesta de clientes no contiene una lista.");
         }
 
+        clientes = respuesta.data;
         selectPropietario.innerHTML = '<option value="">Seleccione un cliente registrado...</option>';
-        respuesta.data.forEach(cliente => {
+        clientes.forEach(cliente => {
             const opcion = document.createElement("option");
             opcion.value = cliente.id;
             opcion.textContent = `${cliente.name || ""} ${cliente.lastName || ""}`.trim();
             selectPropietario.appendChild(opcion);
         });
+        if (propietarioSeleccionado) {
+            selectPropietario.value = propietarioSeleccionado;
+        }
+    }
+
+    async function cargarTiposDocumento() {
+        const respuesta = await solicitarApi("documenttypes/");
+        if (!Array.isArray(respuesta.data) || respuesta.data.length === 0) {
+            throw new Error("No se encontraron tipos de documento disponibles.");
+        }
+
+        selectTipoDocumentoRapido.innerHTML = '<option value="">Seleccione un tipo...</option>';
+        respuesta.data.forEach(tipo => {
+            const opcion = document.createElement("option");
+            opcion.value = tipo.id;
+            opcion.textContent = `${tipo.nombre_corto} - ${tipo.nombre_largo}`;
+            selectTipoDocumentoRapido.appendChild(opcion);
+        });
+        tiposDocumentoCargados = true;
     }
 
     async function cargarVehiculos() {
@@ -155,6 +205,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function cerrarModal() {
         modalVehiculo.classList.add("d-none");
         formVehiculo.reset();
+        establecerEstadoClienteRapido(false);
         inputId.value = "";
         modalTitulo.textContent = "Registrar nuevo vehículo";
         btnGuardar.textContent = "Registrar vehículo";
@@ -172,6 +223,95 @@ document.addEventListener("DOMContentLoaded", () => {
     btnCerrarModal.addEventListener("click", cerrarModal);
     btnCancelar.addEventListener("click", cerrarModal);
     inputBusqueda.addEventListener("input", () => renderizarVehiculos(inputBusqueda.value));
+
+    establecerEstadoClienteRapido(false);
+    btnToggleClienteRapido.addEventListener("click", async () => {
+        const seAbrira = boxClienteRapido.classList.contains("d-none");
+        establecerEstadoClienteRapido(seAbrira);
+
+        if (seAbrira && !tiposDocumentoCargados) {
+            try {
+                await cargarTiposDocumento();
+            } catch (error) {
+                alert(`No se pudieron cargar los tipos de documento: ${error.message}`);
+            }
+        }
+    });
+
+    btnCerrarClienteRapido.addEventListener("click", () => {
+        establecerEstadoClienteRapido(false);
+    });
+
+    btnGuardarClienteRapido.addEventListener("click", async () => {
+        const documentTypeId = Number(selectTipoDocumentoRapido.value);
+        const identitydocument = inputDocumentoRapido.value.trim();
+        const name = inputNombresRapido.value.trim();
+        const lastName = inputApellidosRapido.value.trim();
+        const phone = inputTelefonoRapido.value.trim();
+        const email = inputCorreoRapido.value.trim();
+        const address = inputDireccionRapido.value.trim();
+
+        if (
+            !Number.isInteger(documentTypeId) || documentTypeId <= 0 ||
+            !identitydocument || identitydocument.length > 20 ||
+            !name || name.length > 30 ||
+            !lastName || lastName.length > 30 ||
+            !phone || phone.length > 20 ||
+            address.length > 60 ||
+            !inputCorreoRapido.checkValidity()
+        ) {
+            alert("Verifica el tipo de documento y los datos del cliente. Revisa también los límites de longitud.");
+            return;
+        }
+
+        btnGuardarClienteRapido.disabled = true;
+        try {
+            await cargarClientes();
+            if (clientes.some(cliente => String(cliente.identitydocument || "").trim() === identitydocument)) {
+                throw new Error("Ya existe un cliente registrado con ese documento.");
+            }
+
+            await solicitarApi("persons/", {
+                method: "POST",
+                body: JSON.stringify({
+                    name,
+                    lastName,
+                    phone,
+                    document_type_id: documentTypeId,
+                    identitydocument,
+                    email,
+                    address,
+                    city_id: null
+                })
+            });
+
+            await cargarClientes();
+            const clienteCreado = clientes.find(
+                cliente => String(cliente.identitydocument || "").trim() === identitydocument
+            );
+            if (!clienteCreado) {
+                throw new Error("El cliente se creó, pero no apareció al actualizar la lista.");
+            }
+
+            selectPropietario.value = String(clienteCreado.id);
+            [
+                inputDocumentoRapido,
+                inputNombresRapido,
+                inputApellidosRapido,
+                inputTelefonoRapido,
+                inputCorreoRapido,
+                inputDireccionRapido
+            ].forEach(input => {
+                input.value = "";
+            });
+            selectTipoDocumentoRapido.value = "";
+            establecerEstadoClienteRapido(false);
+        } catch (error) {
+            alert(`No se pudo crear el cliente: ${error.message}`);
+        } finally {
+            btnGuardarClienteRapido.disabled = false;
+        }
+    });
 
     formVehiculo.addEventListener("submit", async event => {
         event.preventDefault();
