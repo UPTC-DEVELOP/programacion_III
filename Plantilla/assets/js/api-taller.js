@@ -117,12 +117,23 @@
         var texto = await respuesta.text();
         var recortado = texto.trim();
         var preview = previewRespuesta(recortado);
+        var statusHttp = Number(respuesta.status) || 0;
+
+        // 204/205 (y cuerpos vacíos 2xx) son válidos en Panther cuando no hay filas.
+        // Antes se trataban como "no JSON" y en AlwaysData disparaban el falso
+        // "No hay conexión con el servidor del taller".
+        var cuerpoVacioOk =
+          statusHttp === 204 ||
+          statusHttp === 205 ||
+          (statusHttp >= 200 && statusHttp < 300 && recortado === "");
 
         var parecePhpCrudo = recortado.indexOf("<?php") === 0;
-        var pareceHtml = recortado.indexOf("<") === 0;
+        var pareceHtml = !cuerpoVacioOk && recortado.indexOf("<") === 0;
         var json = null;
 
-        if (!parecePhpCrudo && recortado !== "") {
+        if (cuerpoVacioOk) {
+          json = {};
+        } else if (!parecePhpCrudo && recortado !== "") {
           try {
             json = JSON.parse(recortado);
           } catch (errParse) {
