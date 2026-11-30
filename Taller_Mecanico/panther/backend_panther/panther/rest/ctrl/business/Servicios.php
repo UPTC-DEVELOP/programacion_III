@@ -8,10 +8,20 @@ class Servicios
         // No requiere inicialización.
     }
 
-    // GET: consultar los servicios activos.
-    // Es público para que los clientes puedan verlos.
+    // GET: consultar catálogo público o rutas administrativas.
     public static function get($request)
     {
+        $ruta = $request[0] ?? '';
+
+        if ($ruta === 'solicitudes') {
+            return self::getSolicitudes($request);
+        }
+
+        if ($ruta === 'tecnicos') {
+            return self::getTecnicosActivos($request);
+        }
+
+        // Catálogo público.
         $pdo = Connection::getInstance()->getConnection();
 
         $sql = "SELECT id_servicio, nombre, descripcion, precio
@@ -29,10 +39,16 @@ class Servicios
         );
     }
 
-    // POST: registrar una solicitud de servicio.
-    // Es público: el cliente no necesita autenticarse.
+    // POST: registrar solicitud pública o asignar técnico.
     public static function post($request)
     {
+        $ruta = $request[0] ?? '';
+
+        if ($ruta === 'asignar') {
+            return self::asignar($request);
+        }
+
+        // Registro público de solicitud.
         $datos = JSONUtil::decodeJSON();
 
         self::validarSolicitud($datos);
@@ -42,7 +58,6 @@ class Servicios
         try {
             $pdo->beginTransaction();
 
-            // Comprobar que el servicio existe y está activo.
             $consulta = $pdo->prepare(
                 "SELECT id_servicio
                  FROM servicios
@@ -60,7 +75,6 @@ class Servicios
                 );
             }
 
-            // Buscar si el cliente ya está registrado.
             $consulta = $pdo->prepare(
                 "SELECT id
                  FROM person
@@ -78,10 +92,8 @@ class Servicios
             $cliente = $consulta->fetch(PDO::FETCH_ASSOC);
 
             if ($cliente) {
-                // Reutilizar el registro existente.
                 $idCliente = (int) $cliente['id'];
             } else {
-                // Registrar un cliente nuevo.
                 $sql = "INSERT INTO person
                         (name, lastName, phone, document_type_id,
                          identitydocument, email, address)
@@ -102,7 +114,6 @@ class Servicios
                 $idCliente = (int) $pdo->lastInsertId();
             }
 
-            // Registrar la solicitud.
             $sql = "INSERT INTO solicitudes_servicio
                     (id_cliente, id_servicio, descripcion_cliente)
                     VALUES (?, ?, ?)";
@@ -139,6 +150,299 @@ class Servicios
 
             throw $e;
         }
+    }
+
+    // PUT: actualizar estado de una solicitud.
+    public static function put($request)
+    {
+        $ruta = $request[0] ?? '';
+
+        if ($ruta === 'estado') {
+            return self::actualizarEstado($request);
+        }
+
+        throw new ExcepcionAPI(
+            BAD_REQUEST,
+            ST400,
+            'Ruta PUT no válida.'
+        );
+    }
+
+    // GET administrativo: consultar solicitudes.
+    public static function getSolicitudes($request)
+    {
+        UserAction::authenticator();
+
+        $pdo = Connection::getInstance()->getConnection();
+
+        $sql = "SELECT
+                    ss.id_solicitud,
+                    ss.fecha_solicitud,
+                    ss.estado,
+                    ss.descripcion_cliente,
+                    p.name AS nombre_cliente,
+                    p.lastName AS apellido_cliente,
+                    p.phone AS telefono_cliente,
+                    p.identitydocument AS documento_cliente,
+                    s.nombre AS servicio,
+                    s.precio,
+                    a.id_tecnico,
+                    CONCAT(t.nombres, ' ', t.apellidos) AS tecnico
+                FROM solicitudes_servicio ss
+                INNER JOIN person p ON p.id = ss.id_cliente
+                INNER JOIN servicios s ON s.id_servicio = ss.id_servicio
+                LEFT JOIN asignaciones_servicio a
+                    ON a.id_solicitud = ss.id_solicitud
+                LEFT JOIN tecnicos t
+                    ON t.id_tecnico = a.id_tecnico
+                ORDER BY ss.fecha_solicitud DESC";
+
+        $statement = $pdo->query($sql);
+
+        return new ContentBody(
+            OK,
+            ST200,
+            $statement->fetchAll(PDO::FETCH_ASSOC)
+        );
+    }
+
+    // GET administrativo: consultar técnicos activos.
+    public static function getTecnicosActivos($request)
+    {
+        UserAction::authenticator();
+
+        $pdo = Connection::getInstance()->getConnection();
+
+        $sql = "SELECT id_tecnico, nombres, apellidos
+                FROM tecnicos
+                WHERE estado = 'Activo'
+                ORDER BY apellidos, nombres";
+
+        $statement = $pdo->query($sql);
+
+        return new ContentBody(
+            OK,
+            ST200,
+            $statement->fetchAll(PDO::FETCH_ASSOC)
+        );
+    }
+
+    // POST administrativo: asignar un técnico.
+    public static function asignar($request)
+    {
+        UserAction::authenticator();
+
+        $datos = JSONUtil::decodeJSON();
+
+        if (
+            !is_object($datos) ||
+            !isset($datos->id_solicitud, $datos->id_tecnico) ||
+            !is_numeric($datos->id_solicitud) ||
+            !is_numeric($datos->id_tecnico) ||
+            (int) $datos->id_solicitud <= 0 ||
+            (int) $datos->id_tecnico <= 0
+        ) {
+            throw new ExcepcionAPI(
+                BAD_REQUEST,
+                ST400,
+                'La solicitud y el técnico son obligatorios.'
+            );
+        }
+
+        $pdo = Connection::getInstance()->getConnection();
+
+        try {
+            $pdo->beginTransaction();
+
+            $consulta = $pdo->prepare(
+                "SELECT estado
+                 FROM solicitudes_servicio
+                 WHERE id_solicitud = ?
+                 FOR UPDATE"
+            );
+
+            $consulta->execute([(int) $datos->id_solicitud]);
+
+            $solicitud = $consulta->fetch(PDO::FETCH_ASSOC);
+
+            if (!$solicitud) {
+                throw new ExcepcionAPI(
+                    NOT_FOUND,
+                    ST404,
+                    'La solicitud no existe.'
+                );
+            }
+
+            if (in_array($solicitud['estado'], ['Terminado', 'Cancelado'], true)) {
+                throw new ExcepcionAPI(
+                    BAD_REQUEST,
+                    ST400,
+                    'No se puede asignar una solicitud terminada o cancelada.'
+                );
+            }
+
+            $consulta = $pdo->prepare(
+                "SELECT id_tecnico
+                 FROM tecnicos
+                 WHERE id_tecnico = ?
+                 AND estado = 'Activo'"
+            );
+
+            $consulta->execute([(int) $datos->id_tecnico]);
+
+            if (!$consulta->fetch()) {
+                throw new ExcepcionAPI(
+                    BAD_REQUEST,
+                    ST400,
+                    'El técnico no existe o está inactivo.'
+                );
+            }
+
+            $consulta = $pdo->prepare(
+                "SELECT id_asignacion
+                 FROM asignaciones_servicio
+                 WHERE id_solicitud = ?"
+            );
+
+            $consulta->execute([(int) $datos->id_solicitud]);
+
+            $asignacion = $consulta->fetch(PDO::FETCH_ASSOC);
+
+            if ($asignacion) {
+                $consulta = $pdo->prepare(
+                    "UPDATE asignaciones_servicio
+                     SET id_tecnico = ?
+                     WHERE id_solicitud = ?"
+                );
+
+                $consulta->execute([
+                    (int) $datos->id_tecnico,
+                    (int) $datos->id_solicitud
+                ]);
+            } else {
+                $consulta = $pdo->prepare(
+                    "INSERT INTO asignaciones_servicio
+                     (id_solicitud, id_tecnico)
+                     VALUES (?, ?)"
+                );
+
+                $consulta->execute([
+                    (int) $datos->id_solicitud,
+                    (int) $datos->id_tecnico
+                ]);
+            }
+
+            $consulta = $pdo->prepare(
+                "UPDATE solicitudes_servicio
+                 SET estado = 'Asignado'
+                 WHERE id_solicitud = ?"
+            );
+
+            $consulta->execute([(int) $datos->id_solicitud]);
+
+            $pdo->commit();
+
+            return new ContentBody(
+                OK,
+                ST200,
+                ['mensaje' => 'Técnico asignado correctamente']
+            );
+
+        } catch (Exception $e) {
+
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            throw $e;
+        }
+    }
+
+    // PUT administrativo: actualizar estado.
+    public static function actualizarEstado($request)
+    {
+        UserAction::authenticator();
+
+        $datos = JSONUtil::decodeJSON();
+
+        $estadosPermitidos = [
+            'Pendiente',
+            'Asignado',
+            'En proceso',
+            'Terminado',
+            'Cancelado'
+        ];
+
+        if (
+            !is_object($datos) ||
+            !isset($datos->id_solicitud, $datos->estado) ||
+            !is_numeric($datos->id_solicitud) ||
+            (int) $datos->id_solicitud <= 0 ||
+            !in_array($datos->estado, $estadosPermitidos, true)
+        ) {
+            throw new ExcepcionAPI(
+                BAD_REQUEST,
+                ST400,
+                'Los datos o el estado de la solicitud no son válidos.'
+            );
+        }
+
+        $pdo = Connection::getInstance()->getConnection();
+
+        // Para asignado, en proceso o terminado debe existir un técnico.
+        if (in_array($datos->estado, ['Asignado', 'En proceso', 'Terminado'], true)) {
+            $consulta = $pdo->prepare(
+                "SELECT id_asignacion
+                 FROM asignaciones_servicio
+                 WHERE id_solicitud = ?
+                 LIMIT 1"
+            );
+
+            $consulta->execute([(int) $datos->id_solicitud]);
+
+            if (!$consulta->fetch()) {
+                throw new ExcepcionAPI(
+                    BAD_REQUEST,
+                    ST400,
+                    'Debes asignar un técnico antes de cambiar a este estado.'
+                );
+            }
+        }
+
+        $consulta = $pdo->prepare(
+            "UPDATE solicitudes_servicio
+             SET estado = ?
+             WHERE id_solicitud = ?"
+        );
+
+        $consulta->execute([
+            $datos->estado,
+            (int) $datos->id_solicitud
+        ]);
+
+        if ($consulta->rowCount() === 0) {
+            $consulta = $pdo->prepare(
+                "SELECT id_solicitud
+                 FROM solicitudes_servicio
+                 WHERE id_solicitud = ?"
+            );
+
+            $consulta->execute([(int) $datos->id_solicitud]);
+
+            if (!$consulta->fetch()) {
+                throw new ExcepcionAPI(
+                    NOT_FOUND,
+                    ST404,
+                    'La solicitud no existe.'
+                );
+            }
+        }
+
+        return new ContentBody(
+            OK,
+            ST200,
+            ['mensaje' => 'Estado actualizado correctamente']
+        );
     }
 
     // Validar los datos enviados por el cliente.
@@ -235,7 +539,5 @@ class Servicios
             );
         }
     }
-}   
+}
 ?>
-
-

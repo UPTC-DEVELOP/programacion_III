@@ -7,8 +7,18 @@
 const API_SERVICIOS =
     "http://localhost/programacion_III/Taller_Mecanico/panther/backend_panther/panther/rest/servicios";
 
+    const API = {
+    solicitudes: `${API_SERVICIOS}/solicitudes`,
+    tecnicos: `${API_SERVICIOS}/tecnicos`,
+    asignar: `${API_SERVICIOS}/asignar`,
+    estado: `${API_SERVICIOS}/estado`
+};
+
+
 // Elementos de la página
 const listaServicios = document.getElementById("listaServicios");
+
+
 
 
 // 1 CARGAR SERVICIOS DESDE PANTHER
