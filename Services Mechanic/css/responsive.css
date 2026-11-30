@@ -1,0 +1,717 @@
+/* Navegación adaptable. Las reglas de escritorio de styles.css permanecen intactas. */
+
+@media (min-width: 769px) {
+  body > header > .boton-menu-publico {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  body > header {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr) 44px;
+    grid-template-areas:
+      "marca titulo boton"
+      "acciones acciones acciones"
+      "navegacion navegacion navegacion";
+    align-items: center;
+    gap: 10px 12px;
+    padding: 12px 16px;
+  }
+
+  body > header > img {
+    grid-area: marca;
+    width: 52px;
+    margin: 0;
+  }
+
+  body > header > h1 {
+    grid-area: titulo;
+    min-width: 0;
+    font-size: 16px;
+    line-height: 1.2;
+    text-align: left;
+  }
+
+  body > header > .boton-menu-publico {
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid rgba(245, 197, 24, 0.45);
+    border-radius: 10px;
+    background: transparent;
+    color: #f5c518;
+    cursor: pointer;
+  }
+
+  body > header > .boton-menu-publico {
+    grid-area: boton;
+  }
+
+  body > header .lineas-menu {
+    display: flex;
+    width: 19px;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  body > header .lineas-menu span {
+    display: block;
+    width: 100%;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+
+  body > header > .boton-menu-publico:focus-visible {
+    outline: 2px solid #f5c518;
+    outline-offset: 2px;
+  }
+
+  body > header > nav {
+    display: none;
+    grid-area: navegacion;
+    width: 100%;
+    margin: 0;
+    padding-top: 6px;
+    border-top: 1px solid #252829;
+  }
+
+  body > header.menu-publico-abierto > nav {
+    display: block;
+  }
+
+  body > header nav ul {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 2px;
+  }
+
+  body > header nav a {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    padding: 10px 12px;
+    border-radius: 8px;
+    text-align: left;
+  }
+
+  body > header nav a:hover,
+  body > header nav a:focus-visible {
+    background: #1b1e20;
+  }
+
+  body > header .acciones-header {
+    display: grid;
+    grid-area: acciones;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+  }
+
+  body > header .acciones-header > a {
+    display: flex;
+    min-width: 0;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 6px;
+    font-size: clamp(12px, 3.7vw, 14px);
+    line-height: 1.25;
+    text-align: center;
+  }
+}
+
+@media (min-width: 700px) and (max-width: 768px) {
+  body > header {
+    grid-template-columns: 52px minmax(0, 1fr) auto 44px;
+    grid-template-areas:
+      "marca titulo acciones boton"
+      "navegacion navegacion navegacion navegacion";
+  }
+
+  body > header .acciones-header {
+    display: flex;
+    width: auto;
+  }
+
+  body > header .acciones-header > a {
+    padding-inline: 12px;
+  }
+}
+
+@media (min-width: 901px) {
+  #sistema .boton-menu-sistema,
+  #sistema .cerrar-sesion-movil {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  #sistema .boton-menu-sistema {
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid #d8dde3;
+    border-radius: 10px;
+    background: transparent;
+    color: #111315;
+    cursor: pointer;
+  }
+
+  #sistema .lineas-menu {
+    display: flex;
+    width: 19px;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  #sistema .lineas-menu span {
+    display: block;
+    width: 100%;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+
+  #sistema .boton-menu-sistema:focus-visible {
+    outline: 2px solid #f5c518;
+    outline-offset: 2px;
+  }
+
+  #sistema {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #sistema::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 1090;
+    background: rgba(17, 19, 21, 0.55);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.2s, visibility 0.2s;
+  }
+
+  #sistema.menu-sistema-abierto::before {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  #sistema .sidebar-sistema {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1100;
+    width: min(280px, calc(100vw - 48px));
+    min-height: 0;
+    height: 100vh;
+    height: 100dvh;
+    padding: 18px 14px max(18px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(-100%);
+    transition: transform 0.2s, visibility 0.2s;
+  }
+
+  #sistema.menu-sistema-abierto .sidebar-sistema {
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateX(0);
+  }
+
+  #sistema .menu-sistema {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  #sistema .menu-sistema a {
+    flex: none;
+    min-height: 44px;
+  }
+
+  #sistema .topbar-sistema {
+    min-height: 68px;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+  }
+
+  #sistema .boton-menu-sistema {
+    flex: none;
+    border-color: #d8dde3;
+    color: #111315;
+  }
+
+  #sistema .topbar-sistema > div:first-of-type {
+    flex: 1;
+    min-width: 0;
+  }
+
+  #sistema .topbar-sistema h2 {
+    font-size: 18px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  #sistema .usuario-menu {
+    flex: none;
+  }
+
+  #sistema .usuario-sistema {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+    padding: 4px;
+  }
+
+  #sistema .menu-sistema a:focus-visible {
+    outline: 2px solid #f5c518;
+    outline-offset: 2px;
+  }
+
+  #sistema .cerrar-sesion-movil {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 18px;
+    padding: 10px 14px;
+    border: 1px solid #52585b;
+    border-radius: 8px;
+    background: transparent;
+    color: #ffffff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  #sistema .cerrar-sesion-movil:hover,
+  #sistema .cerrar-sesion-movil:focus-visible {
+    border-color: #f5c518;
+    color: #f5c518;
+  }
+}
+
+@media (max-width: 600px) {
+  #sistema .topbar-sistema {
+    min-height: 60px;
+    gap: 8px;
+    padding: 8px 12px;
+  }
+
+  #sistema .topbar-sistema p,
+  #sistema .datos-usuario,
+  #sistema .flecha-usuario {
+    display: none;
+  }
+
+  #sistema .avatar-sistema {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #sistema::before,
+  #sistema .sidebar-sistema {
+    transition: none;
+  }
+}
+
+/* Los contenedores de tablas conservan su desplazamiento propio en tablet. */
+@media (max-width: 900px) {
+  #sistema :is(#clientes, #vehiculos, #empleados, #repuestos, #servicios-sistema, #solicitudes),
+  #sistema :is(.tabla-clientes, .tabla-vehiculos, .tabla-empleados-contenedor, .tabla-repuestos, .tabla-solicitudes) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  #sistema :is(.tabla-clientes, .tabla-vehiculos, .tabla-empleados-contenedor, .tabla-repuestos, .tabla-solicitudes) {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #sistema .contenido-gestion-servicio .tabla-gestion {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Tarjetas que reutilizan las filas, los datos y los botones de cada CRUD. */
+@media (max-width: 600px) {
+  #sistema :is(#clientes, #vehiculos, #repuestos, #servicios-sistema, #solicitudes, .contenedor-empleados) {
+    min-width: 0;
+    margin: 12px;
+    padding: 16px;
+  }
+
+  #sistema :is(.encabezado-clientes, .encabezado-vehiculos, .cabecera-empleados, .encabezado-repuestos, .encabezado-solicitudes) {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  #sistema :is(.encabezado-clientes, .encabezado-vehiculos, .cabecera-empleados, .encabezado-repuestos, .encabezado-solicitudes) > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  #sistema :is(.busqueda-clientes, .busqueda-vehiculos, .buscador-empleados, .busqueda-repuestos, .busqueda-solicitudes) input {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  #sistema :is(.tabla-clientes, .tabla-vehiculos, .tabla-empleados-contenedor, .tabla-repuestos, .tabla-solicitudes) {
+    overflow: visible;
+  }
+
+  #sistema :is(.tabla-clientes, .tabla-vehiculos, .tabla-empleados-contenedor, .tabla-repuestos, .tabla-solicitudes) table,
+  #sistema .tabla-gestion {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    overflow: visible;
+  }
+
+  #sistema :is(.tabla-clientes, .tabla-vehiculos, .tabla-empleados-contenedor, .tabla-repuestos, .tabla-solicitudes) thead,
+  #sistema .tabla-gestion thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  #sistema :is(.tabla-clientes, .tabla-vehiculos, .tabla-empleados-contenedor, .tabla-repuestos, .tabla-solicitudes) tbody,
+  #sistema .tabla-gestion tbody {
+    display: grid;
+    min-width: 0;
+    gap: 12px;
+  }
+
+  #sistema #tabla-empleados-body:empty::after {
+    content: "No hay empleados para mostrar.";
+    display: block;
+    padding: 16px;
+    border: 1px solid #e4e5e6;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #555555;
+    font-size: 13px;
+  }
+
+  #sistema :is(.tabla-clientes, .tabla-vehiculos, .tabla-empleados-contenedor, .tabla-repuestos, .tabla-solicitudes) tbody tr,
+  #sistema .tabla-gestion tbody tr {
+    display: block;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid #e4e5e6;
+    border-radius: 12px;
+    background: #ffffff;
+  }
+
+  #sistema :is(.tabla-clientes, .tabla-vehiculos, .tabla-empleados-contenedor, .tabla-repuestos, .tabla-solicitudes) tbody td,
+  #sistema .tabla-gestion tbody td {
+    display: grid;
+    grid-template-columns: minmax(76px, 34%) minmax(0, 1fr);
+    min-width: 0;
+    padding: 8px 0;
+    border-bottom: 1px solid #eeeeee;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  #sistema :is(.tabla-clientes, .tabla-vehiculos, .tabla-empleados-contenedor, .tabla-repuestos, .tabla-solicitudes) tbody td::before,
+  #sistema .tabla-gestion tbody td::before {
+    content: attr(data-campo);
+    padding-right: 8px;
+    color: #6b7075;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+
+  #sistema :is(.tabla-clientes, .tabla-vehiculos, .tabla-empleados-contenedor, .tabla-repuestos, .tabla-solicitudes) tbody td:last-child,
+  #sistema .tabla-gestion tbody td:last-child {
+    border-bottom: 0;
+  }
+
+  #sistema :is(.tabla-clientes, .tabla-vehiculos, .tabla-empleados-contenedor, .tabla-repuestos, .tabla-solicitudes) tbody td:last-child:not([colspan]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding-top: 12px;
+  }
+
+  #sistema :is(.tabla-clientes, .tabla-vehiculos, .tabla-empleados-contenedor, .tabla-repuestos, .tabla-solicitudes) tbody td:last-child:not([colspan])::before {
+    flex-basis: 100%;
+  }
+
+  #sistema :is(.tabla-clientes, .tabla-vehiculos, .tabla-empleados-contenedor, .tabla-repuestos, .tabla-solicitudes) tbody td[colspan],
+  #sistema .tabla-gestion tbody td[colspan] {
+    display: block;
+    padding: 12px 2px;
+    border: 0;
+    text-align: center;
+  }
+
+  #sistema :is(.tabla-clientes, .tabla-vehiculos, .tabla-empleados-contenedor, .tabla-repuestos, .tabla-solicitudes) tbody td[colspan]::before,
+  #sistema .tabla-gestion tbody td[colspan]::before {
+    content: none;
+  }
+
+  #sistema :is(.tabla-clientes, .tabla-vehiculos, .tabla-empleados-contenedor, .tabla-repuestos, .tabla-solicitudes) tbody td button {
+    min-height: 44px;
+    margin: 0;
+  }
+
+  #sistema .acciones-empleado {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  #sistema .estado-solicitud,
+  #sistema .estado-servicio,
+  #sistema .placa-tabla {
+    max-width: 100%;
+    width: fit-content;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Formularios y diálogos en teléfonos, incluso con el teclado abierto. */
+@media (max-width: 600px) {
+  #sistema :is(.modal-cliente, .modal-eliminar-cliente, .modal-vehiculo, .modal-empleado, .modal-repuesto, .modal-solicitud) {
+    align-items: flex-start;
+    padding: 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  #sistema :is(.contenido-modal-cliente, .contenido-modal-eliminar-cliente, .contenido-modal-vehiculo, .contenido-modal-empleado, .contenido-modal-repuesto, .contenido-modal-solicitud) {
+    flex: none;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    max-height: min(calc(100dvh - 16px), calc(var(--alto-viewport-movil, 100dvh) - 16px));
+    padding: 18px 16px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overflow-wrap: anywhere;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #sistema :is(.cabecera-modal-cliente, .cabecera-modal-vehiculo, .cabecera-modal-empleado, .cabecera-modal-repuesto, .cabecera-modal-solicitud) {
+    align-items: flex-start;
+    min-width: 0;
+  }
+
+  #sistema :is(.cabecera-modal-cliente, .cabecera-modal-vehiculo, .cabecera-modal-empleado, .cabecera-modal-repuesto, .cabecera-modal-solicitud) > div {
+    min-width: 0;
+  }
+
+  #sistema :is(.cerrar-modal-cliente, .cerrar-modal-vehiculo, .cerrar-modal-empleado, .cerrar-modal-repuesto, .cerrar-modal-solicitud) {
+    flex: none;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  #sistema :is(#formulario-cliente, #formulario-vehiculo, #formulario-servicio, #formulario-empleado, #formulario-repuesto, #formulario-estado-solicitud) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  #sistema .fila-formulario-vehiculo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #sistema :is(.grupo-formulario-cliente, .grupo-formulario-vehiculo, .grupo-formulario-empleado, .grupo-formulario-repuesto) {
+    min-width: 0;
+  }
+
+  #sistema :is(#formulario-cliente, #formulario-vehiculo, #formulario-servicio, #formulario-empleado, #formulario-repuesto, #formulario-estado-solicitud) :is(input, select, textarea) {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  #sistema :is(.botones-formulario-cliente, .botones-eliminar-cliente, .botones-formulario-vehiculo, .botones-formulario-empleado, .botones-formulario-repuesto, .botones-estado-solicitud) {
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  #sistema :is(.botones-formulario-cliente, .botones-eliminar-cliente, .botones-formulario-vehiculo, .botones-formulario-empleado, .botones-formulario-repuesto, .botones-estado-solicitud) button {
+    min-width: 0;
+    min-height: 44px;
+    flex: 1 1 120px;
+    margin: 0;
+    white-space: normal;
+  }
+
+  #sistema .detalle-solicitud {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #sistema .detalle-solicitud > div {
+    min-width: 0;
+  }
+
+  #sistema .contenido-gestion-servicio .bloque-gestion {
+    min-width: 0;
+    padding: 12px;
+  }
+
+  #sistema .contenido-gestion-servicio .fila-gestion {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #sistema .contenido-gestion-servicio .fila-gestion :is(input, select, button) {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 44px;
+    flex: none;
+  }
+
+  #sistema .contenido-gestion-servicio .resumen-valores {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 10px;
+    overflow-wrap: anywhere;
+  }
+
+  #sistema .contenido-gestion-servicio .resumen-valores dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* El JSON extenso no debe ensanchar la pista del formulario en ningún tamaño. */
+#sistema #formulario-facturacion {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#sistema :is(.vista-previa-json, .confirmacion-factura) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+#sistema :is(.vista-previa-json, .confirmacion-factura) pre {
+  max-width: 100%;
+}
+
+/* Los demás ajustes de facturación se limitan a tablets y teléfonos. */
+@media (max-width: 1050px) {
+  #sistema .facturacion-sistema,
+  #sistema #formulario-facturacion,
+  #sistema .tarjeta-facturacion,
+  #sistema .detalle-item-facturacion,
+  #sistema .impuestos-item-facturacion {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  #sistema .grid-facturacion,
+  #sistema .grid-resumen-facturacion,
+  #sistema .campo-facturacion {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  #sistema .campo-facturacion :is(input, select) {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  #sistema .campo-facturacion input[type="date"] {
+    width: 100%;
+    -webkit-min-logical-width: 0;
+  }
+
+  #sistema .campo-facturacion input[type="date"]::-webkit-date-and-time-value,
+  #sistema .campo-facturacion input[type="date"]::-webkit-datetime-edit {
+    min-width: 0;
+  }
+
+  #sistema .campo-facturacion select[multiple] {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  #sistema :is(.vista-previa-json, .confirmacion-factura) pre {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow: auto;
+  }
+
+  #sistema :is(.encabezado-facturacion, .tarjeta-facturacion, .detalle-item-facturacion, .impuestos-item-facturacion, .ayuda-resumen-factura, .estado-vista-previa-json, .estado-envio-factura) {
+    overflow-wrap: anywhere;
+  }
+
+  #sistema .acciones-facturacion {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 700px) {
+  #sistema .grid-facturacion,
+  #sistema .grid-resumen-facturacion {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #sistema .acciones-facturacion :is(button) {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 430px) {
+  #sistema .facturacion-sistema {
+    width: calc(100% - 16px);
+  }
+
+  #sistema .tarjeta-facturacion {
+    padding: 14px;
+  }
+
+  #sistema .detalle-item-facturacion {
+    padding: 12px;
+  }
+
+  #sistema :is(.vista-previa-json, .confirmacion-factura) {
+    padding: 14px;
+  }
+
+  #sistema :is(.vista-previa-json, .confirmacion-factura) pre {
+    padding: 12px;
+  }
+}

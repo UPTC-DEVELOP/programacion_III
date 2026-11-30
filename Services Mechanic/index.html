@@ -11,6 +11,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="css/styles.css?v=panther-solicitudes-servicios-1" />
+    <link rel="stylesheet" href="css/responsive.css?v=facturacion-movil-1" />
   </head>
 
   <body>
@@ -23,7 +24,18 @@
 
       <h1>Services Mechanic</h1>
 
-      <nav aria-label="Navegación principal">
+      <button
+        type="button"
+        id="btn-menu-publico"
+        class="boton-menu-publico"
+        aria-label="Abrir menú principal"
+        aria-controls="menu-publico"
+        aria-expanded="false"
+      >
+        <span class="lineas-menu" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
+
+      <nav id="menu-publico" aria-label="Navegación principal">
         <ul>
           <li><a href="#inicio">Inicio</a></li>
           <li><a href="#servicios">Nuestros servicios</a></li>
@@ -852,7 +864,7 @@
       <!-- Sistema / Dashboard -->
       <section id="sistema" class="sistema" hidden>
         <!-- Inicio -->
-        <aside class="sidebar-sistema">
+        <aside id="sidebar-sistema" class="sidebar-sistema">
           <div class="logo-sistema">
             <img
               src="img/LOGO SERVICE MECHANIC.png"
@@ -875,18 +887,31 @@
             <a href="#facturacion"> Facturación </a>
             <a href="#solicitudes"> Solicitudes </a>
           </nav>
+          <button type="button" id="btn-cerrar-sesion-movil" class="cerrar-sesion-movil">
+            Cerrar sesión
+          </button>
         </aside>
 
         <!-- Área principal -->
         <div class="contenido-sistema">
           <header class="topbar-sistema">
+            <button
+              type="button"
+              id="btn-menu-sistema"
+              class="boton-menu-sistema"
+              aria-label="Abrir menú del sistema"
+              aria-controls="sidebar-sistema"
+              aria-expanded="false"
+            >
+              <span class="lineas-menu" aria-hidden="true"><span></span><span></span><span></span></span>
+            </button>
             <div>
               <h2>Inicio</h2>
               <p>Panel principal</p>
             </div>
 
             <div class="usuario-menu">
-  <button type="button" class="usuario-sistema" id="btn-usuario">
+  <button type="button" class="usuario-sistema" id="btn-usuario" aria-controls="menu-usuario" aria-expanded="false">
     <span class="avatar-sistema">U</span>
 
     <span class="datos-usuario">
@@ -2588,8 +2613,9 @@
     <script src="js/facturacion.js?v=panther-facturacion-4"></script>
     <script src="js/empleados.js?v=panther-empleados-1"></script>
     <script src="js/vehiculos.js?v=panther-vehiculos-1"></script>
-<script src="js/solicitudes.js?v=panther-solicitudes-1"></script>
-<script src="js/servicios.js?v=panther-servicios-2"></script>
-<script src="js/servicios-gestion.js?v=panther-servicios-3"></script>
-</body>
+    <script src="js/solicitudes.js?v=panther-solicitudes-1"></script>
+    <script src="js/servicios.js?v=panther-servicios-2"></script>
+    <script src="js/servicios-gestion.js?v=panther-servicios-3"></script>
+    <script src="js/responsive.js?v=crud-movil-1"></script>
+  </body>
 </html>
