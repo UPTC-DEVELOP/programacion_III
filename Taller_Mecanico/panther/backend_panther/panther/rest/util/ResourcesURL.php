@@ -24,7 +24,8 @@ define("RESOURCES_URL", array(
     'cities',
     'servicios',
     'tecnicos',
-    'vehiculos'
+    'vehiculos',
+    'facturas'
 ));
 
 /**

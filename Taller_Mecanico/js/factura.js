@@ -1,181 +1,115 @@
 document.addEventListener("DOMContentLoaded", () => {
-    // 1. CONFIGURACIÓN (Estándar del equipo)
-    const API_BASE_URL = "http://localhost/programacion%203/Taller_Mecanico/panther/backend_panther/panther/rest/";
-    const API_TOKEN_KEY = "pantherApiToken";
-    const URL_FACTURA_CLARISA = 'https://pru.clarisacloud.com:8443/api/factura/rest/v1/factura/nacional';
+    const API_URL = "http://localhost/programacion%203/Taller_Mecanico/panther/backend_panther/panther/rest/";
+    const CLARISA_URL = "https://pru.clarisacloud.com:8443/api/factura/rest/v1/factura/nacional";
+    const g = (id) => document.getElementById(id);
 
-    const formFactura = document.getElementById("formFactura");
-    const btnCrearFactura = document.getElementById("btnCrearFactura");
-    const cajaRespuesta = document.getElementById("cajaRespuesta");
-    const inputServicio = document.getElementById("factura-servicio"); // Select para escoger el servicio pendiente
+    const consecutivo = g("consecutivoDcto");
+    if (consecutivo && !consecutivo.value) consecutivo.value = "993000000";
+    const fecha = g("fechaVencimiento");
+    if (fecha && !fecha.value) fecha.value = new Date().toISOString().split("T")[0];
+    const cantInput = g("cantidad");
+    if (cantInput && !cantInput.value) cantInput.value = "1";
 
-    // 2. FUNCIÓN DE SEGURIDAD (Idéntica a Cliente.js y Vehiculos.js)
-    async function solicitarApi(recurso, opciones = {}) {
-        const token = sessionStorage.getItem(API_TOKEN_KEY);
-        if (!token) {
-            throw new Error("Falta el token de Panther en sessionStorage.");
-        }
-
-        const headers = Object.assign({}, opciones.headers || {});
-        headers.Authorization = token;
-        if (opciones.body) {
-            headers["Content-Type"] = "application/json";
-        }
-
-        const respuesta = await fetch(API_BASE_URL + recurso, Object.assign({}, opciones, { headers }));
-        const texto = await respuesta.text();
-        let resultado = {};
-
-        if (texto) {
-            try {
-                resultado = JSON.parse(texto);
-            } catch (error) {
-                throw new Error(`La API respondió con un formato inesperado (HTTP ${respuesta.status}).`);
-            }
-        }
-
-        if (!respuesta.ok) {
-            const mensaje = resultado.message || resultado.data || `Error HTTP ${respuesta.status}`;
-            throw new Error(String(mensaje));
-        }
-
-        return resultado;
+    function calcTotal() {
+        const base = parseFloat(g("precioBaseUnitario")?.value) || 0;
+        const cant = parseFloat(g("cantidad")?.value) || 0;
+        const iva = parseFloat(g("tarifaIva")?.value) || 0;
+        const sub = base * cant;
+        const total = sub + (sub * (iva / 100));
+        if (g("lblTotalMostrado")) g("lblTotalMostrado").textContent = `$${total.toFixed(2)}`;
+        return { base, cant, iva, total };
     }
 
-    // 3. CARGAR DATOS DESDE PANTHER
-    async function cargarServiciosPendientes() {
-        try {
-            // Suponiendo que el backend tiene la ruta 'servicios/'
-            const respuesta = await solicitarApi("servicios/"); 
-            
-            if (Array.isArray(respuesta.data)) {
-                inputServicio.innerHTML = '<option value="">Selecciona un servicio para facturar...</option>';
-                respuesta.data.forEach(servicio => {
-                    const opcion = document.createElement("option");
-                    opcion.value = servicio.id;
-                    opcion.textContent = `${servicio.descripcion} - $${servicio.costo}`;
-                    // Guardamos datos extra en el option para usarlos al facturar
-                    opcion.dataset.costo = servicio.costo;
-                    opcion.dataset.cliente = servicio.cliente_nombre || "Cliente Mostrador";
-                    opcion.dataset.cedula = servicio.cliente_cedula || "222222222222";
-                    inputServicio.appendChild(opcion);
-                });
-            }
-        } catch (error) {
-            console.error("No se pudieron cargar los servicios:", error);
-            // Manejo de error visual sin alert, como lo hace Cliente.js
-        }
-    }
+    ["precioBaseUnitario", "cantidad", "tarifaIva"].forEach((id) => {
+        g(id)?.addEventListener("input", calcTotal);
+        g(id)?.addEventListener("change", calcTotal);
+    });
+    calcTotal();
 
-    // 4. LÓGICA DE FACTURACIÓN (Doble Fetch)
-    formFactura.addEventListener("submit", async function (evento) {
-        evento.preventDefault();
+    g("formFactura").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const tokenPanther = sessionStorage.getItem("pantherApiToken");
+        const tokenClarisa = sessionStorage.getItem("clarisa_token");
+        if (!tokenPanther || !tokenClarisa) return alert("Faltan tokens en sessionStorage.");
 
-        // Validar tokens
-        const tokenClariza = sessionStorage.getItem("clarisa_token");
-        if (!tokenClariza) {
-            alert("No tienes permiso de facturación (Falta token de Clarisa). Inicia sesión nuevamente.");
-            return;
-        }
+        const { base, cant, iva, total } = calcTotal();
+        const btn = g("btnCrearFactura");
+        const caja = g("cajaRespuesta");
+        if (btn) btn.disabled = true;
 
-        // Obtener datos del servicio seleccionado
-        const opcionSeleccionada = inputServicio.options[inputServicio.selectedIndex];
-        if (!opcionSeleccionada.value) {
-            alert("Debes seleccionar un servicio.");
-            return;
-        }
-
-        const servicioId = opcionSeleccionada.value;
-        const totalCobrar = parseFloat(opcionSeleccionada.dataset.costo);
-        const tarifaIvaNum = parseInt(document.getElementById('tarifaIva').value || 19, 10);
-        
-        // Cálculos matemáticos 
-        const subtotal = totalCobrar / (1 + (tarifaIvaNum / 100)); // Extrayendo base
-        const valorIva = totalCobrar - subtotal;
-
-        // JSON exigido por Clarisa 
-        const datosMinimosFactura = {
-            nit: document.getElementById('nit').value.trim(),
-            numeroResolucion: document.getElementById('numeroResolucion').value.trim(),
-            consecutivoDcto: document.getElementById('consecutivoDcto').value.trim(),
-            prefijoDcto: document.getElementById('prefijoDcto').value.trim(),
-            fechaVencimiento: new Date().toISOString().split('T')[0],
+        const bodyClarisa = {
+            nit: g("nit").value.trim(),
+            numeroResolucion: g("numeroResolucion").value.trim(),
+            consecutivoDcto: g("consecutivoDcto").value.trim(),
+            prefijoDcto: g("prefijoDcto").value.trim(),
+            fechaVencimiento: g("fechaVencimiento").value,
             formaPago: "1",
-            mediosPago: ["10"], // Efectivo por defecto
-            total: totalCobrar.toFixed(2),
+            mediosPago: [g("medioPago").value || "10"],
+            total: total.toFixed(1),
             cliente: {
-                nombreRazonSocial: opcionSeleccionada.dataset.cliente,
-                tipoIdentificacion: "13", // CC
-                numIdentificacion: opcionSeleccionada.dataset.cedula,
-                naturaleza: "2",
-                respFiscales: "NOA",
-                respTributarias: "NOA"
+                nombreRazonSocial: g("nombreRazonSocial").value.trim(),
+                tipoIdentificacion: g("tipoIdentificacion").value,
+                numIdentificacion: g("numIdentificacion").value.trim(),
+                naturaleza: g("naturaleza").value
             },
             items: [{
-                codigo: `SRV-${servicioId}`,
-                nombreItem: "Servicio de Taller",
-                precioBaseUnitario: subtotal.toFixed(2),
-                cantidad: 1,
+                codigo: g("codigoItem").value.trim(),
+                nombreItem: g("nombreItem").value.trim(),
+                precioBaseUnitario: base,
+                cantidad: cant,
                 unidad: "94",
-                impuestos: [{
-                    tipo: tarifaIvaNum === 0 ? "EXE" : "IVA",
-                    claseImpuesto: "PO",
-                    tarifaTributo: tarifaIvaNum
-                }]
+                impuestos: [{ tipo: iva === 0 ? "EXE" : "IVA", claseImpuesto: "PO", tarifaTributo: iva }]
             }]
         };
 
-        btnCrearFactura.disabled = true;
-        btnCrearFactura.textContent = 'Procesando doble facturación...';
-
         try {
-            // PASO 1: Guardar la factura en la base de datos local (Panther)
-            await solicitarApi("facturas/", {
+            const resC = await fetch(CLARISA_URL, {
                 method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: tokenClarisa.startsWith("Bearer ") ? tokenClarisa : `Bearer ${tokenClarisa}`
+                },
+                body: JSON.stringify(bodyClarisa)
+            });
+            const dataC = await resC.json().catch(() => ({}));
+            const okC = resC.ok && dataC.success !== false;
+
+            const resP = await fetch(API_URL + "facturas/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Authorization: tokenPanther },
                 body: JSON.stringify({
-                    servicio_id: servicioId,
-                    total: totalCobrar,
-                    estado: "Pagado"
+                    nit_emisor: bodyClarisa.nit,
+                    numero_resolucion: bodyClarisa.numeroResolucion,
+                    prefijo: bodyClarisa.prefijoDcto,
+                    fecha_vencimiento: bodyClarisa.fechaVencimiento,
+                    forma_pago: "1",
+                    medio_pago: bodyClarisa.mediosPago[0],
+                    cliente_nombre: bodyClarisa.cliente.nombreRazonSocial,
+                    cliente_tipo_doc: bodyClarisa.cliente.tipoIdentificacion,
+                    cliente_num_doc: bodyClarisa.cliente.numIdentificacion,
+                    cliente_naturaleza: bodyClarisa.cliente.naturaleza,
+                    item_codigo: bodyClarisa.items[0].codigo,
+                    item_descripcion: bodyClarisa.items[0].nombreItem,
+                    precio_unitario: base,
+                    cantidad: cant,
+                    tarifa_iva: iva,
+                    estado_clarisa: okC ? "APROBADA" : "ERROR",
+                    respuesta_clarisa: dataC
                 })
             });
+            const dataP = await resP.json().catch(() => ({}));
 
-            // PASO 2: Enviar a la DIAN (Clarisa)
-            const respuestaClariza = await fetch(URL_FACTURA_CLARISA, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    // Importante: El documento de Clarisa indica usar Bearer en el token del Login
-                    'Authorization': tokenClariza.startsWith('Bearer') ? tokenClariza : `Bearer ${tokenClariza}`
-                },
-                body: JSON.stringify(datosMinimosFactura)
-            });
-
-            const resultadoClariza = await respuestaClariza.json();
-
-            if (respuestaClariza.ok && resultadoClariza.success === true) {
-                alert('¡Factura guardada localmente y enviada a Clarisa con éxito!');
-                // Incrementar consecutivo
-                let consecutivoActual = parseInt(document.getElementById('consecutivoDcto').value, 10) + 1;
-                document.getElementById('consecutivoDcto').value = consecutivoActual;
-                // Recargar servicios (para que desaparezca el que ya se cobró)
-                await cargarServiciosPendientes();
-            } else {
-                throw new Error('Panther OK, pero Clarisa falló: ' + (resultadoClariza.textResponse || 'Error DIAN'));
+            if (consecutivo) consecutivo.value = String(Number(consecutivo.value) + 1);
+            if (caja) {
+                caja.style.display = "block";
+                caja.textContent = JSON.stringify({ panther: dataP.data, clarisa: dataC }, null, 2);
             }
-
-        } catch (error) {
-            console.error('Error en el flujo de facturación:', error);
-            if (cajaRespuesta) {
-                cajaRespuesta.style.display = 'block';
-                cajaRespuesta.textContent = error.message;
-            }
-            alert(error.message);
+            alert(okC ? "Factura emitida y guardada." : (dataC.textResponse || "Revisar respuesta de Clarisa."));
+        } catch (err) {
+            if (caja) { caja.style.display = "block"; caja.textContent = err.message; }
+            alert(err.message);
         } finally {
-            btnCrearFactura.disabled = false;
-            btnCrearFactura.textContent = 'Emitir Factura';
+            if (btn) btn.disabled = false;
         }
     });
-
-    // Iniciar carga al abrir la pantalla
-    cargarServiciosPendientes();
 });
