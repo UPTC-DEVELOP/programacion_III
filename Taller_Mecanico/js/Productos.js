@@ -4,7 +4,7 @@
    Conexión con Panther API y MySQL
    ========================================================= */
 
-const API_URL = "http://localhost/programacion_III/Taller_Mecanico/panther/backend_panther/panther/rest/productos";
+const API_URL = "http://localhost/programacion%203/Taller_Mecanico/panther/backend_panther/panther/rest/productos";
 
 let productos = [];
 let editandoId = null;
