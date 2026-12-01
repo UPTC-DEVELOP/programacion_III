@@ -302,6 +302,16 @@ class UserAction
                 break;
             }
         }
+        if ($keyAPI === null || trim($keyAPI) === "") {
+            $keyAPI = isset($_SERVER["HTTP_AUTHORIZATION"])
+                ? $_SERVER["HTTP_AUTHORIZATION"]
+                : (isset($_SERVER["REDIRECT_HTTP_AUTHORIZATION"])
+                    ? $_SERVER["REDIRECT_HTTP_AUTHORIZATION"]
+                    : null);
+        }
+        if (is_string($keyAPI)) {
+            $keyAPI = preg_replace('/^Bearer\s+/i', '', trim($keyAPI));
+        }
         if ($keyAPI !== null && $keyAPI !== "") {
             
             if (UserAction::validateKeyAPI($keyAPI)) {

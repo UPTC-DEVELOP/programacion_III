@@ -151,7 +151,7 @@ function inicializarFormulario() {
         botonEnviar.disabled = true;
 
         try {
-            const respuesta = await fetch("../panther-api/ReservasPublicas", {
+            const respuesta = await fetch(`${window.PANTHER_API_URL}/ReservasPublicas`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
